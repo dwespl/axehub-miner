@@ -14,7 +14,7 @@ A fast multi-backend **solo miner** for eight proof-of-work algorithms from one 
 - **Numen** — poscan (`--algo poscan`; NVIDIA via CUDA, AMD via OpenCL on Linux)
 - **RIGOR** — rgrpow01 (`--algo rgrpow01`; NVIDIA via CUDA, AMD via OpenCL or Vulkan)
 - **NEB** — nebhash (`--algo nebhash`; NVIDIA via CUDA, AMD via OpenCL on Linux)
-- **blake2b-256z** (`--algo blake2b-256z`; NVIDIA via CUDA, AMD via OpenCL on Linux)
+- **Proxima (PROX)** — blake2b-256z (`--algo blake2b-256z`; NVIDIA via CUDA, AMD via OpenCL on Linux)
 
 It mines on NVIDIA (CUDA), AMD (OpenCL or Vulkan), Intel &
 other GPUs (Vulkan), or CPU (x86-64), on **Windows, Linux and Hive OS**. Live TUI + HTTP status, bit-exact GPU==CPU self-test,
@@ -176,7 +176,7 @@ Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worke
    |---|---|
    | Pool URL (required) | `host:port` — the port is required. `pool.axehub.app:3336` for CAP, `pool.axehub.app:3338` for BC3 |
    | Wallet and worker template (required) | `%WAL%.%WORKER_NAME%` |
-   | Hash algorithm | `whirlpool` for CAP (the default if left blank) — **required for BC3**: set `bc3hash` (the pre-fork `sha3-256t` is still accepted); `qpow` for Quantus; `poscan` for Numen; `rgrpow01` for RIGOR; `nebhash` for NEB; `blake2b-256z` for blake2b-256z |
+   | Hash algorithm | `whirlpool` for CAP (the default if left blank) — **required for BC3**: set `bc3hash` (the pre-fork `sha3-256t` is still accepted); `qpow` for Quantus; `poscan` for Numen; `rgrpow01` for RIGOR; `nebhash` for NEB; `blake2b-256z` for Proxima |
    | Pass | optional — `d=1` asks the pool for fixed difficulty 1 (whirlpool only; for bc3hash use `x`) |
    | Extra config arguments | optional tuning keys, one per line |
 
@@ -305,7 +305,7 @@ By default nebhash uses the card's free GPU memory, less a reserve, to mine fast
 that also drives a display or is shared with other programs, cap it with `--neb-table-mb N`
 (MiB; or `neb_table_mb = N` in the config); `0` turns the extra memory use off.
 
-### Mining blake2b-256z
+### Mining Proxima (blake2b-256z)
 
 blake2b-256z is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL on Linux and Hive OS);
 it has no CPU or Vulkan form. There is no AxeHub blake2b-256z pool, so point `--pool` at a
@@ -347,7 +347,7 @@ axehub-miner --algo qpow --selftest      # Quantus (qpow)
 axehub-miner --algo poscan --selftest    # Numen (poscan)
 axehub-miner --algo rgrpow01 --selftest  # RIGOR (rgrpow01)
 axehub-miner --algo nebhash --selftest   # NEB (nebhash; needs its dataset file)
-axehub-miner --algo blake2b-256z --selftest # blake2b-256z
+axehub-miner --algo blake2b-256z --selftest # Proxima (blake2b-256z)
 ```
 Runs a bit-exact GPU==CPU correctness check against a known test vector. It must
 print `self-test PASS`.

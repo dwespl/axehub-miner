@@ -2,6 +2,19 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.0.9] - 2026-11-28
+
+New algorithm: blake2b-256z on NVIDIA and AMD.
+
+### Added
+- **blake2b-256z** (`--algo blake2b-256z`) on NVIDIA (CUDA) and AMD (OpenCL on
+  Linux). `--tune` and `--selftest` work for it, and the 1% dev fee applies the
+  same way as on the other algorithms.
+
+### Changed
+- Existing configs and Hive OS flight sheets keep working; 2.0.9 is a drop-in
+  update from 2.0.8.
+
 ## [2.0.8] - 2026-11-27
 
 Faster nebhash on NVIDIA and AMD, and a rig keeps mining when one card fails.

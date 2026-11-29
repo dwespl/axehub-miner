@@ -60,10 +60,10 @@ Grab the archive for your OS from the [latest release](../../releases/latest):
 
 | OS | Archive | Backends |
 |----|---------|----------|
-| Windows x64 | `axehub-miner-v2.0.9-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.0.9-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — AMD | `axehub-miner-v2.0.9-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash and blake2b-256z |
-| Hive OS     | `axehub-miner-2.0.9.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Windows x64 | `axehub-miner-v2.1.0-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.1.0-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — AMD | `axehub-miner-v2.1.0-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash and blake2b-256z |
+| Hive OS     | `axehub-miner-2.1.0.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
 
 To mine bc3hash, poscan, nebhash or blake2b-256z on an AMD card on Linux, take the **AMD** package. Everyone
 else on Linux wants the smaller one. whirlpool and sha3-256t run on AMD there through Vulkan;
@@ -83,7 +83,7 @@ and wallet; the images work directly too:
 | `ghcr.io/dwespl/axehub-miner:amd` | AMD GPUs (OpenCL) — exposes `/dev/dri` + `/dev/kfd` |
 | `ghcr.io/dwespl/axehub-miner:cpu` | any x86-64 host, CPU only |
 
-Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.0.9-nvidia`); images are `linux/amd64`.
+Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.1.0-nvidia`); images are `linux/amd64`.
 
 ```sh
 # NVIDIA — set wallet and algorithm; the pool defaults to AxeHub's own
@@ -106,8 +106,9 @@ docker run -d --name axehub-miner --restart unless-stopped \
 `WALLET` and `ALGO` are all you need; `POOL` defaults per algorithm (`whirlpool`
 and `bc3hash` to AxeHub's pool, `sha3-256t`, `qpow`, `poscan`, `rgrpow01`, `nebhash` and `blake2b-256z` need
 `-e POOL=host:port`). For nebhash the `nvidia` and `amd` images fetch its dataset file on first start.
-Also accepted: `WORKER`, `PASS`, `BACKEND`, `FALLBACK`, `HTTP`, `EXTRA_ARGS`,
-`CONFIG`. Watch it with `docker logs -f axehub-miner`; stop with `docker stop axehub-miner`.
+Also accepted: `WORKER`, `PASS`, `BACKEND`, `FALLBACK`, `PROXY`
+(`socks5://[user:pass@]host:port`, see [Mining through a SOCKS5 proxy](#mining-through-a-socks5-proxy)),
+`HTTP`, `EXTRA_ARGS`, `CONFIG`. Watch it with `docker logs -f axehub-miner`; stop with `docker stop axehub-miner`.
 
 The AMD image compiles its OpenCL kernel on the first start (a few minutes — keep
 the cache volume). Confirm an NVIDIA host is set up with:
@@ -133,8 +134,8 @@ use a Linux x86-64 host or the native packages.
 
 **Linux**
 ```sh
-tar -xzf axehub-miner-v2.0.9-linux-x64.tar.gz
-cd axehub-miner-v2.0.9-linux-x64
+tar -xzf axehub-miner-v2.1.0-linux-x64.tar.gz
+cd axehub-miner-v2.1.0-linux-x64
 chmod +x axehub-miner libcap_cuda.so
 # edit axehub-miner.conf -> set your wallet (CapStash cap1... by default;
 # BitcoinIII: bc1... + algo = bc3hash)
@@ -143,8 +144,8 @@ chmod +x axehub-miner libcap_cuda.so
 
 **Linux, an AMD card (bc3hash shown; qpow, poscan, rgrpow01, nebhash and blake2b-256z start the same way)**
 ```sh
-tar -xzf axehub-miner-v2.0.9-linux-x64-amd.tar.gz
-cd axehub-miner-v2.0.9-linux-x64-amd
+tar -xzf axehub-miner-v2.1.0-linux-x64-amd.tar.gz
+cd axehub-miner-v2.1.0-linux-x64-amd
 # edit axehub-miner.conf -> wallet = bc1..., algo = bc3hash,
 # pool = pool.axehub.app:3338, password = x
 sudo ./run.sh
@@ -168,7 +169,7 @@ Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worke
    field also accepts a literal address instead of `%WAL%`.
 2. Create a Flight Sheet, pick **Custom** as the miner, and set the pool to
    **Configure in miner**.
-3. **Installation URL** — the URL of `axehub-miner-2.0.9.tar.gz` from the
+3. **Installation URL** — the URL of `axehub-miner-2.1.0.tar.gz` from the
    [latest release](../../releases/latest). **Miner name** — `axehub-miner`.
 4. Fill in the flight sheet:
 
@@ -320,6 +321,32 @@ member of the `render` group). `--tune` works for blake2b-256z as for the other 
 On Hive OS set the **Hash algorithm** field to `blake2b-256z`. The 1% dev fee applies the
 same way.
 
+### Mining through a SOCKS5 proxy
+
+```
+--proxy socks5://host:port
+--proxy socks5://user:password@host:port
+```
+
+or `proxy = socks5://user:password@host:port` in `axehub-miner.conf`. Every pool connection
+then goes through the proxy — all algorithms, the dev fee, fallback pools, Monero dual-mine
+and the one-time nebhash dataset download — and the pool name is resolved at the proxy
+(`socks5h://` is accepted and means the same). If the proxy is unreachable the miner reports
+it and retries; it never connects around the proxy. The proxy password is not shown in the
+log, the status page or `--report`.
+
+- **Docker:** `-e PROXY=socks5://user:password@host:port`.
+- **Hive OS:** put `proxy = socks5://user:password@host:port` in the flight sheet's
+  **Extra config arguments** field.
+- **Windows:** the nebhash dataset download runs `curl.exe` (standard on Windows 10 and
+  11) — the first one found on `PATH`. If an older curl comes first (for example one
+  added by Git for Windows) and the proxy password contains `%`, the download can be
+  refused by the proxy; put `C:\Windows\System32` first on `PATH`, avoid `%` in the proxy
+  password, or copy `neb-datasets.bin` next to the miner (or pass `--neb-dataset FILE`).
+- In the config file a value ends at `#` (the rest of the line is a comment), so a proxy
+  password stored there must not contain `#`; pass such a password with `--proxy` instead.
+  Every other character (`@ : / % ; = " '`, spaces) works.
+
 ### Mining on the CPU
 
 The CPU is a first-class backend (any x86-64). Turn it on in any of these ways:
@@ -378,6 +405,9 @@ print `self-test PASS`.
 --pass P                  the pool password (d=1: fixed difficulty 1, whirlpool only)
 --worker NAME             names this rig to the pool
 --fallback h:p[,h:p...]   backup pools, same algorithm; fails back to the first
+--proxy socks5://[user:pass@]host:port
+                          send every connection through a SOCKS5 proxy
+                          (config `proxy`)
 --algo NAME               whirlpool | bc3hash | sha3-256t | qpow | poscan | rgrpow01 |
                           nebhash | blake2b-256z
 --neb-dataset FILE        the nebhash dataset file (default: found beside the miner, or

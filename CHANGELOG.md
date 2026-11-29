@@ -2,6 +2,23 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.1.0] - 2026-11-29
+
+Mine through a SOCKS5 proxy, and faster blake2b-256z on RTX 50xx.
+
+### Added
+- **Connect through a SOCKS5 proxy** with `--proxy socks5://[user:pass@]host:port`
+  (or `proxy = ...` in the config, `PROXY` in Docker, the extra config field on
+  Hive OS). Every pool connection goes through it on all algorithms — including
+  the dev fee, fallback pools, Monero dual-mine and the one-time nebhash dataset
+  download — and the pool name is resolved at the proxy. The proxy password is
+  never shown in the log, the status page or `--report`.
+
+### Changed
+- **Faster blake2b-256z** on NVIDIA RTX 50xx cards.
+- Existing configs and Hive OS flight sheets keep working; 2.1.0 is a drop-in
+  update from 2.0.9.
+
 ## [2.0.9] - 2026-11-28
 
 New algorithm: blake2b-256z on NVIDIA and AMD.

@@ -2,6 +2,25 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.2.0] - 2026-12-01
+
+Better bc3hash tuning on AMD and a power cap that holds.
+
+### Changed
+- **`--tune` for bc3hash on AMD** now also picks the best setting for each card
+  and keeps it only when it beats the default; the miner re-applies it at start.
+  Re-run `--tune` after swapping a card.
+- **The AMD power cap now holds for the whole run.** A cap set by `--tune` or the
+  config could fall back to stock during the run; the miner now keeps it in place
+  and, when it stops, puts back the cap the card had before it started.
+- Existing configs and Hive OS flight sheets keep working; 2.2.0 is a drop-in
+  update from 2.1.0.
+
+### Fixed
+- **Windows:** the nebhash dataset download through a SOCKS5 proxy always uses the
+  `curl.exe` that ships with Windows, so an older curl elsewhere on `PATH` no longer
+  breaks it.
+
 ## [2.1.0] - 2026-11-29
 
 Mine through a SOCKS5 proxy, and faster blake2b-256z on RTX 50xx.

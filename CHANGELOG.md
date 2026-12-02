@@ -2,6 +2,15 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.2.1] - 2026-12-02
+
+Faster poscan on RTX 50xx.
+
+### Changed
+- **Faster poscan** on NVIDIA RTX 50xx cards. Other cards are unchanged.
+- Existing configs and Hive OS flight sheets keep working; 2.2.1 is a drop-in
+  update from 2.2.0.
+
 ## [2.2.0] - 2026-12-01
 
 Better bc3hash tuning on AMD and a power cap that holds.

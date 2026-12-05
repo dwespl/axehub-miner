@@ -104,8 +104,8 @@ docker run -d --name axehub-miner --restart unless-stopped \
   ghcr.io/dwespl/axehub-miner:cpu
 ```
 
-`WALLET` and `ALGO` are all you need; `POOL` defaults per algorithm (`whirlpool`
-and `bc3hash` to AxeHub's pool, `sha3-256t`, `qpow`, `poscan`, `rgrpow01`, `nebhash` and `blake2b-256z` need
+`WALLET` and `ALGO` are all you need; `POOL` defaults per algorithm (`whirlpool`,
+`bc3hash` and `mercahash` to AxeHub's pool, `sha3-256t`, `qpow`, `poscan`, `rgrpow01`, `nebhash` and `blake2b-256z` need
 `-e POOL=host:port`). For nebhash the `nvidia` and `amd` images fetch its dataset file on first start.
 Also accepted: `WORKER`, `PASS`, `BACKEND`, `FALLBACK`, `PROXY`
 (`socks5://[user:pass@]host:port`, see [Mining through a SOCKS5 proxy](#mining-through-a-socks5-proxy)),
@@ -325,12 +325,15 @@ same way.
 ### Mining Mercatura (mercahash)
 
 mercahash is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL on Linux and Hive OS);
-it has no CPU or Vulkan form. There is no AxeHub mercahash pool, so point `--pool` at a
-mercahash pool and use the account ID that pool gives you as the wallet:
+it has no CPU or Vulkan form. Mine it on AxeHub Pool (0% fee, solo) with your Mercatura
+address as the wallet:
 
 ```
---algo mercahash --pool host:port --wallet YOUR_ACCOUNT_ID
+--algo mercahash --pool stratum+tcp://mca.pool.axehub.app:3340 --wallet YOUR_MCA_ADDRESS
 ```
+
+Any other mercahash pool works too: point `--pool` at it and use the account ID that pool
+gives you as the wallet.
 
 `--algo mca` is accepted as a short alias. On an AMD card take the `linux-x64-amd` package and
 start with `run.sh` (as root, or as a member of the `render` group). `--tune` works for

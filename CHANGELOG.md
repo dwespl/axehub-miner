@@ -2,6 +2,19 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.3.0] - 2026-12-05
+
+New algorithm: Mercatura (mercahash).
+
+### Added
+- **Mercatura (MCA) — mercahash** (`--algo mercahash`, or `mca`). Mine it on
+  NVIDIA (CUDA) and AMD (OpenCL); it has no CPU or Vulkan form. There is no AxeHub
+  mercahash pool, so point `--pool` at a mercahash pool and use the account ID that
+  pool gives you as the wallet. On Hive OS set the **Hash algorithm** field to
+  `mercahash`. The 1% disclosed dev fee applies the same way.
+- Existing configs and Hive OS flight sheets keep working; 2.3.0 is a drop-in
+  update from 2.2.1.
+
 ## [2.2.1] - 2026-12-02
 
 Faster poscan on RTX 50xx.

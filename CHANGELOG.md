@@ -2,6 +2,19 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.3.1] - 2026-12-05
+
+`--tune` works for mercahash, and for poscan and blake2b-256z on AMD.
+
+### Fixed
+- **`--tune` for mercahash** now works on NVIDIA and AMD. In 2.3.0 every tuning
+  step for mercahash failed with "unstable clock".
+- **`--tune` for poscan and blake2b-256z on AMD** now measures every step and saves
+  the result.
+- Stability improvements.
+- Existing configs and Hive OS flight sheets keep working; 2.3.1 is a drop-in
+  update from 2.3.0.
+
 ## [2.3.0] - 2026-12-05
 
 New algorithm: Mercatura (mercahash).

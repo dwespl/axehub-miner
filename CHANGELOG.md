@@ -2,6 +2,25 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.3.2] - 2026-12-07
+
+NEB network upgrade support. **Update before block 30420.**
+
+### Added
+- **NEB network upgrade (block 30420).** nebhash follows the new rule as soon
+  as the pool sends jobs for it, with no restart and no new flags. 2.3.1 and earlier
+  will not mine nebhash correctly after that block, so update before it.
+- **AxeHub NEB pool.** nebhash now has an AxeHub pool:
+  `stratum+tcp://neb.pool.axehub.app:3341`. Other nebhash pools keep working: the
+  miner picks the pool's protocol on its own. From block 30420 on, a pool must support
+  the new rule.
+- **Docker:** `ALGO=nebhash` now defaults to the AxeHub NEB pool, so `-e POOL=` is
+  optional for nebhash.
+- If a pool sends no nebhash work, the log now says so instead of staying silent.
+- Steadier nebhash mining on pools that use a fixed low share difficulty.
+- Existing configs and Hive OS flight sheets keep working; 2.3.2 is a drop-in
+  update from 2.3.1.
+
 ## [2.3.1] - 2026-12-05
 
 `--tune` works for mercahash, and for poscan and blake2b-256z on AMD.

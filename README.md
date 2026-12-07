@@ -61,10 +61,10 @@ Grab the archive for your OS from the [latest release](../../releases/latest):
 
 | OS | Archive | Backends |
 |----|---------|----------|
-| Windows x64 | `axehub-miner-v2.3.1-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.3.1-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — AMD | `axehub-miner-v2.3.1-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
-| Hive OS     | `axehub-miner-2.3.1.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Windows x64 | `axehub-miner-v2.3.2-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.3.2-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — AMD | `axehub-miner-v2.3.2-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
+| Hive OS     | `axehub-miner-2.3.2.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
 
 To mine bc3hash, poscan, nebhash, blake2b-256z or mercahash on an AMD card on Linux, take the **AMD** package. Everyone
 else on Linux wants the smaller one. whirlpool and sha3-256t run on AMD there through Vulkan;
@@ -84,7 +84,7 @@ and wallet; the images work directly too:
 | `ghcr.io/dwespl/axehub-miner:amd` | AMD GPUs (OpenCL) — exposes `/dev/dri` + `/dev/kfd` |
 | `ghcr.io/dwespl/axehub-miner:cpu` | any x86-64 host, CPU only |
 
-Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.3.1-nvidia`); images are `linux/amd64`.
+Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.3.2-nvidia`); images are `linux/amd64`.
 
 ```sh
 # NVIDIA — set wallet and algorithm; the pool defaults to AxeHub's own
@@ -105,7 +105,7 @@ docker run -d --name axehub-miner --restart unless-stopped \
 ```
 
 `WALLET` and `ALGO` are all you need; `POOL` defaults per algorithm (`whirlpool`,
-`bc3hash` and `mercahash` to AxeHub's pool, `sha3-256t`, `qpow`, `poscan`, `rgrpow01`, `nebhash` and `blake2b-256z` need
+`bc3hash`, `mercahash` and `nebhash` to AxeHub's pool, `sha3-256t`, `qpow`, `poscan`, `rgrpow01` and `blake2b-256z` need
 `-e POOL=host:port`). For nebhash the `nvidia` and `amd` images fetch its dataset file on first start.
 Also accepted: `WORKER`, `PASS`, `BACKEND`, `FALLBACK`, `PROXY`
 (`socks5://[user:pass@]host:port`, see [Mining through a SOCKS5 proxy](#mining-through-a-socks5-proxy)),
@@ -135,8 +135,8 @@ use a Linux x86-64 host or the native packages.
 
 **Linux**
 ```sh
-tar -xzf axehub-miner-v2.3.1-linux-x64.tar.gz
-cd axehub-miner-v2.3.1-linux-x64
+tar -xzf axehub-miner-v2.3.2-linux-x64.tar.gz
+cd axehub-miner-v2.3.2-linux-x64
 chmod +x axehub-miner libcap_cuda.so
 # edit axehub-miner.conf -> set your wallet (CapStash cap1... by default;
 # BitcoinIII: bc1... + algo = bc3hash)
@@ -145,8 +145,8 @@ chmod +x axehub-miner libcap_cuda.so
 
 **Linux, an AMD card (bc3hash shown; qpow, poscan, rgrpow01, nebhash and blake2b-256z start the same way)**
 ```sh
-tar -xzf axehub-miner-v2.3.1-linux-x64-amd.tar.gz
-cd axehub-miner-v2.3.1-linux-x64-amd
+tar -xzf axehub-miner-v2.3.2-linux-x64-amd.tar.gz
+cd axehub-miner-v2.3.2-linux-x64-amd
 # edit axehub-miner.conf -> wallet = bc1..., algo = bc3hash,
 # pool = pool.axehub.app:3338, password = x
 sudo ./run.sh
@@ -170,7 +170,7 @@ Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worke
    field also accepts a literal address instead of `%WAL%`.
 2. Create a Flight Sheet, pick **Custom** as the miner, and set the pool to
    **Configure in miner**.
-3. **Installation URL** — the URL of `axehub-miner-2.3.1.tar.gz` from the
+3. **Installation URL** — the URL of `axehub-miner-2.3.2.tar.gz` from the
    [latest release](../../releases/latest). **Miner name** — `axehub-miner`.
 4. Fill in the flight sheet:
 
@@ -290,12 +290,19 @@ the same way.
 
 nebhash is a **GPU-only** algorithm — NVIDIA (CUDA; GTX 16xx and newer, including RTX 50xx —
 GTX 10xx is not supported) or AMD (OpenCL on Linux and Hive OS); it has no CPU or Vulkan form.
-There is no AxeHub nebhash pool, so point `--pool` at a nebhash pool and use that pool's
-address format:
+AxeHub runs a nebhash pool — use your NEB address as the wallet:
 
 ```
---algo nebhash --pool host:port --wallet YOUR_ADDRESS
+--algo nebhash --pool stratum+tcp://neb.pool.axehub.app:3341 --wallet YOUR_NEB_ADDRESS
 ```
+
+Any other nebhash pool works too: point `--pool` at it and use that pool's address format;
+the miner picks the pool's protocol on its own. From block 30420 on, a pool must support the
+new rule. If a pool sends no work, the log says so.
+
+**NEB network upgrade at block 30420:** from 2.3.2 the miner follows the new rule as
+soon as the pool sends jobs for it — no restart, no new flags. 2.3.1 and earlier will not mine
+nebhash correctly after block 30420, so update before it.
 
 nebhash needs the network's dataset file (16 MB). The miner fetches it once on first use and
 keeps it beside the binary; on a rig without internet, copy the file there and pass

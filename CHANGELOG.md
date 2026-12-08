@@ -2,6 +2,12 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.3.3] - 2026-12-08
+
+### Changed
+- nebhash: faster and steadier mining on NVIDIA GPUs.
+- General stability and polish.
+
 ## [2.3.2] - 2026-12-07
 
 NEB network upgrade support. **Update before block 30420.**

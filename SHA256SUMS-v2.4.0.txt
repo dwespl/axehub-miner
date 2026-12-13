@@ -1,0 +1,4 @@
+0771c1a83d2c8ae6d4ae0261127a22b9dfeab6706d4166c6420f885ac1d8f76f  axehub-miner-v2.4.0-windows-x64.zip
+e9b516ffa6d908513a5c4dad8da5aa78add3c632f2c8e45015e07bfc8ae6b075  axehub-miner-v2.4.0-linux-x64.tar.gz
+4562542c4c6803514a12e26176e89237fbf39c98920f894c38d08395a8ff1eaa  axehub-miner-v2.4.0-linux-x64-amd.tar.gz
+bb6420c5eda9982191b425f2f88640deedbb623f2500299140d78653554da19a  axehub-miner-2.4.0.tar.gz

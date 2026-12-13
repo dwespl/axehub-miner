@@ -2,6 +2,18 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.4.0] - 2026-12-13
+
+GPU dual mining (`nebhash` + `mercahash`), faster `nebhash` on NVIDIA GPUs, and steadier share submission.
+
+### Added
+- **GPU dual mining (`nebhash` + `mercahash`).** Mine `nebhash` and `mercahash` together on the same GPU (NVIDIA CUDA and Linux AMD OpenCL) with `--dual-algo mercahash`, `--dual-pool`, `--dual-wallet`, `--dual-pass`, and `--dual-split` (default `50`), or the matching `dual_*` config options. Status, HTTP API, Prometheus `/metrics`, and Hive OS stats report both algorithms.
+
+### Changed
+- **nebhash:** faster mining on NVIDIA GPUs.
+- Steadier share submission across pools and reconnects.
+- Existing configs and Hive OS flight sheets keep working; 2.4.0 is a drop-in update from 2.3.3.
+
 ## [2.3.3] - 2026-12-08
 
 ### Changed

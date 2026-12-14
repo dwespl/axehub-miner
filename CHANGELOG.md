@@ -2,6 +2,15 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.4.1] - 2026-12-14
+
+Faster and steadier `nebhash` + `mercahash` dual mining on Windows (NVIDIA), and block counting for `poscan`.
+
+### Changed
+- **Dual mining (`nebhash` + `mercahash`):** improved performance and stability on Windows (NVIDIA CUDA).
+- **poscan:** counts found blocks (`BLK`) on pools that provide network difficulty in `mining.notify`.
+- Existing configs and Hive OS flight sheets keep working; 2.4.1 is a drop-in update from 2.4.0.
+
 ## [2.4.0] - 2026-12-13
 
 GPU dual mining (`nebhash` + `mercahash`), faster `nebhash` on NVIDIA GPUs, and steadier share submission.

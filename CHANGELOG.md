@@ -2,6 +2,23 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.5.0] - 2026-12-15
+
+Six GPU dual-mining pairs, dynamic `--dual-split auto`, mixed-rig `--dual-gpus`, dual-mode `--tune`, Stratum over TLS, pool RTT and stale share telemetry, mmpOS/SMOS integrations, starter scripts, and expanded Docker default pools.
+
+### Added
+- **Six GPU dual-mining pairs (NVIDIA CUDA and Linux AMD OpenCL, including 6–8 GB cards):** `blake2b-256z + mercahash`, `rgrpow01 + mercahash`, `whirlpool + mercahash`, `nebhash + mercahash`, `nebhash + blake2b-256z`, and `nebhash + rgrpow01`.
+- **Dynamic `--dual-split auto` (`dual_split = auto`):** automatic split mode accepted alongside `10..90` in CLI, config, Hive OS, live panel (`l`), and HTTP API (`POST /api/axehub/v1/dual/split`).
+- **Mixed rigs in one process (`--dual-gpus` / `dual_gpus`):** run dual mining on selected GPUs while the remaining GPUs in the same instance mine the primary algorithm solo.
+- **`--tune` in dual mode (`hashrate|efficiency|balanced|profit`):** tunes clocks for the joint output and efficiency of both algorithms and saves a separate `<conf>.dual_<algo1>_<algo2>.clock` profile.
+- **Built-in mmpOS and SimpleMining OS (SMOS) support:** both Linux packages ship `mmp-manifest.json`, `mmp-stats.sh`, and `smos-run.sh` ready for direct Custom Miner import.
+- **Stratum over TLS:** connect to TLS pools with `stratum+ssl://` or `stratum+tls://` (works with `--proxy socks5://` as well), plus optional `--tls-no-verify` (`tls_no_verify` in config).
+- **Pool RTT and stale share telemetry:** pool ping (`RTT` in ms) and separate `stale` share counts in the live panel, HTTP API, and Prometheus `/metrics` (`axehub_pool_rtt_ms`, `axehub_shares_stale_total`).
+- **Live panel controls:** live `--dual-split` adjustment (`l` in the panel or via the HTTP page/API), per-GPU readout for both algorithms in dual mode, `nebhash` model class indicator (`heavy` / `med-heavy` / `mid` / `light`), and cleaner event output while the dev-fee session is inactive.
+- **Starter scripts (`examples/`):** 12 ready-to-edit solo and dual launch scripts included in the Windows and Linux packages.
+- **Docker:** default AxeHub pools added for `poscan` (`numen.pool.axehub.app:4343`), `rgrpow01` (`rigor.pool.axehub.app:3339`), and `blake2b-256z` (`prox.pool.axehub.app:4342`).
+- Existing configs and Hive OS flight sheets keep working; 2.5.0 is a drop-in update from 2.4.1.
+
 ## [2.4.1] - 2026-12-14
 
 Faster and steadier `nebhash` + `mercahash` dual mining on Windows (NVIDIA), and block counting for `poscan`.

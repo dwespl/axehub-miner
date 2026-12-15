@@ -36,11 +36,12 @@ and they are what the examples below use.
   the CPU; poscan, nebhash, blake2b-256z and mercahash on NVIDIA (CUDA) and AMD (OpenCL, Linux) only; rgrpow01 on
   NVIDIA (CUDA) and AMD (OpenCL or Vulkan).
 - **Live control while mining:** a keyboard panel and a built-in HTTP page — pause per
-  device, change the pool, wallet or worker on the fly, save to the config, restart.
+  device, change the pool, wallet, worker, or dual split (`l`) on the fly, save to the config, restart.
   Press `h`, or use **Hide IDs** on the page, to blank the pool, wallet and worker for a
   screenshot.
 - **Monitoring:** XMRig-compatible `/1/summary` and `/2/summary` and a Prometheus
-  `/metrics` endpoint, ready for existing dashboards.
+  `/metrics` endpoint (including pool `RTT` via `axehub_pool_rtt_ms`, stale shares via `axehub_shares_stale_total`, and dual-mining split), ready for existing dashboards.
+- **Stratum over TLS:** connect to TLS pools with `stratum+ssl://` or `stratum+tls://` (including through `--proxy socks5://`), with optional `--tls-no-verify`.
 - **Built-in tuner:** `--tune hashrate|efficiency|balanced|profit` sets the core and
   memory clock on NVIDIA and the power cap on AMD on Linux, saves the point beside the
   config and re-applies it at start. `--tune performance` (NVIDIA) instead applies a safe
@@ -61,10 +62,10 @@ Grab the archive for your OS from the [latest release](../../releases/latest):
 
 | OS | Archive | Backends |
 |----|---------|----------|
-| Windows x64 | `axehub-miner-v2.4.1-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.4.1-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — AMD | `axehub-miner-v2.4.1-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
-| Hive OS     | `axehub-miner-2.4.1.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Windows x64 | `axehub-miner-v2.5.0-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.5.0-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — AMD | `axehub-miner-v2.5.0-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
+| Hive OS     | `axehub-miner-2.5.0.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
 
 To mine bc3hash, poscan, nebhash, blake2b-256z or mercahash on an AMD card on Linux, take the **AMD** package. Everyone
 else on Linux wants the smaller one. whirlpool and sha3-256t run on AMD there through Vulkan;
@@ -84,7 +85,7 @@ and wallet; the images work directly too:
 | `ghcr.io/dwespl/axehub-miner:amd` | AMD GPUs (OpenCL) — exposes `/dev/dri` + `/dev/kfd` |
 | `ghcr.io/dwespl/axehub-miner:cpu` | any x86-64 host, CPU only |
 
-Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.4.1-nvidia`); images are `linux/amd64`.
+Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.5.0-nvidia`); images are `linux/amd64`.
 
 ```sh
 # NVIDIA — set wallet and algorithm; the pool defaults to AxeHub's own
@@ -105,7 +106,7 @@ docker run -d --name axehub-miner --restart unless-stopped \
 ```
 
 `WALLET` and `ALGO` are all you need; `POOL` defaults per algorithm (`whirlpool`,
-`bc3hash`, `mercahash` and `nebhash` to AxeHub's pool, `sha3-256t`, `qpow`, `poscan`, `rgrpow01` and `blake2b-256z` need
+`bc3hash`, `rgrpow01`, `mercahash`, `nebhash`, `blake2b-256z` and `poscan` to AxeHub's pools; `sha3-256t` and `qpow` need
 `-e POOL=host:port`). For nebhash the `nvidia` and `amd` images fetch its dataset file on first start.
 Also accepted: `WORKER`, `PASS`, `BACKEND`, `FALLBACK`, `PROXY`
 (`socks5://[user:pass@]host:port`, see [Mining through a SOCKS5 proxy](#mining-through-a-socks5-proxy)),
@@ -128,25 +129,23 @@ use a Linux x86-64 host or the native packages.
 
 **Windows**
 1. Extract the zip.
-2. Open `axehub-miner.conf` and set `wallet` to your payout address — CapStash
-   (`cap1...`) by default, or BitcoinIII (`bc1...`) with `algo = bc3hash` and the
-   BC3 pool (see *Mining BitcoinIII (BC3)* below).
-3. Run `axehub-miner.exe`.
+2. Open `axehub-miner.conf` and set `wallet` to your payout address — or edit one of the
+   12 ready-made solo and dual starter scripts in `examples\`.
+3. Run `axehub-miner.exe` (or the edited script from `examples\`).
 
 **Linux**
 ```sh
-tar -xzf axehub-miner-v2.4.1-linux-x64.tar.gz
-cd axehub-miner-v2.4.1-linux-x64
+tar -xzf axehub-miner-v2.5.0-linux-x64.tar.gz
+cd axehub-miner-v2.5.0-linux-x64
 chmod +x axehub-miner libcap_cuda.so
-# edit axehub-miner.conf -> set your wallet (CapStash cap1... by default;
-# BitcoinIII: bc1... + algo = bc3hash)
+# edit axehub-miner.conf (or one of the 12 scripts in examples/) -> set your wallet
 ./axehub-miner
 ```
 
 **Linux, an AMD card (bc3hash shown; qpow, poscan, rgrpow01, nebhash and blake2b-256z start the same way)**
 ```sh
-tar -xzf axehub-miner-v2.4.1-linux-x64-amd.tar.gz
-cd axehub-miner-v2.4.1-linux-x64-amd
+tar -xzf axehub-miner-v2.5.0-linux-x64-amd.tar.gz
+cd axehub-miner-v2.5.0-linux-x64-amd
 # edit axehub-miner.conf -> wallet = bc1..., algo = bc3hash,
 # pool = pool.axehub.app:3338, password = x
 sudo ./run.sh
@@ -156,9 +155,9 @@ root to install the GPU builtins to `/usr/lib/clc`, and the card needs its rende
 later runs need root or membership of the `render` group. Requires glibc 2.35 or newer
 (Ubuntu 22.04, Debian 12 or newer).
 
-A live status panel appears; the pool credits blocks to your address (solo).
+A live status panel appears (showing pool ping `RTT`, separate `stale` share counts, `nebhash` model class `heavy`/`med-heavy`/`mid`/`light`, and per-GPU readouts for both algorithms in dual mode); the pool credits blocks to your address (solo).
 Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worker,
-`t` temperature limit, `s` save those to the config, `d` details, `u` tune,
+`t` temperature limit, `l` dual split (in dual mode), `s` save those to the config, `d` details, `u` tune,
 `e` tune mode, `r` restart, `h` hide IDs, `q` stop. The `--http` status page has the same controls.
 
 **Hive OS**
@@ -170,7 +169,7 @@ Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worke
    field also accepts a literal address instead of `%WAL%`.
 2. Create a Flight Sheet, pick **Custom** as the miner, and set the pool to
    **Configure in miner**.
-3. **Installation URL** — the URL of `axehub-miner-2.4.1.tar.gz` from the
+3. **Installation URL** — the URL of `axehub-miner-2.5.0.tar.gz` from the
    [latest release](../../releases/latest). **Miner name** — `axehub-miner`.
 4. Fill in the flight sheet:
 
@@ -241,6 +240,18 @@ defaults when the miner exits. If you prefer Hive's OC tab, it belongs in **Core
 it, delete that `.vf` file. Cards the miner did not set are left alone, so your own OC
 from the OC tab stays in place.
 
+**mmpOS and SimpleMining OS (SMOS)**
+
+Both Linux release tarballs (`axehub-miner-v2.5.0-linux-x64.tar.gz` for NVIDIA/CPU and
+`axehub-miner-v2.5.0-linux-x64-amd.tar.gz` for AMD) include built-in Custom Miner
+integrations — point the OS directly at the release tarball URL:
+
+- **mmpOS:** includes `mmp-manifest.json` and `mmp-stats.sh` (reads the local HTTP API
+  `/api/axehub/v1/info` for solo, dual, and mixed `--dual-gpus` telemetry).
+- **SimpleMining OS (SMOS):** includes `smos-run.sh` as the Custom Miner entry point
+  (forwards all CLI arguments to `axehub-miner`, and activates the bundled AMD OpenCL
+  runtime automatically in the AMD package).
+
 ### Mining BitcoinIII (BC3) instead
 
 BC3's proof of work is bc3hash (its pre-fork `sha3-256t` is still accepted). Switch
@@ -257,12 +268,13 @@ Linux, AMD cards use the `linux-x64-amd` package; the 1% dev fee applies the sam
 ### Mining Numen (poscan)
 
 poscan is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL on Linux); it has no CPU
-or Vulkan form. There is no AxeHub poscan pool, so point `--pool` at a poscan pool and use
-that pool's address format:
+or Vulkan form. AxeHub runs a poscan pool — use your Numen address as the wallet:
 
 ```
---algo poscan --pool host:port --wallet YOUR_ADDRESS
+--algo poscan --pool stratum+tcp://numen.pool.axehub.app:4343 --wallet YOUR_NUMEN_ADDRESS
 ```
+
+Any other poscan pool works too: point `--pool` at it and use that pool's address format.
 
 On NVIDIA nothing extra is needed. On an AMD card take the `linux-x64-amd` package and start
 with `run.sh` (as root, or as a member of the `render` group); it sets up the bundled OpenCL
@@ -271,13 +283,14 @@ The 1% dev fee applies the same way.
 
 ### Mining RIGOR (rgrpow01)
 
-rgrpow01 is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL or Vulkan). There is
-no AxeHub rgrpow01 pool, so point `--pool` at an rgrpow01 pool and use that pool's address
-format:
+rgrpow01 is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL or Vulkan). AxeHub runs
+an rgrpow01 pool — use your RIGOR address as the wallet:
 
 ```
---algo rgrpow01 --pool host:port --wallet YOUR_ADDRESS
+--algo rgrpow01 --pool stratum+tcp://rigor.pool.axehub.app:3339 --wallet YOUR_RIGOR_ADDRESS
 ```
+
+Any other rgrpow01 pool works too: point `--pool` at it and use that pool's address format.
 
 On NVIDIA nothing extra is needed. On an AMD card on Linux take the `linux-x64-amd` package
 and start with `run.sh` (as root, or as a member of the `render` group): it runs rgrpow01
@@ -317,12 +330,13 @@ that also drives a display or is shared with other programs, cap it with `--neb-
 ### Mining Proxima (blake2b-256z)
 
 blake2b-256z is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL on Linux and Hive OS);
-it has no CPU or Vulkan form. There is no AxeHub blake2b-256z pool, so point `--pool` at a
-blake2b-256z pool and use the account ID that pool gives you as the wallet:
+it has no CPU or Vulkan form. AxeHub runs a blake2b-256z pool:
 
 ```
---algo blake2b-256z --pool host:port --wallet YOUR_ACCOUNT_ID
+--algo blake2b-256z --pool stratum+tcp://prox.pool.axehub.app:4342 --wallet YOUR_ACCOUNT_ID
 ```
+
+Any other blake2b-256z pool works too: point `--pool` at it and use the account ID that pool gives you as the wallet.
 
 On an AMD card take the `linux-x64-amd` package and start with `run.sh` (as root, or as a
 member of the `render` group). `--tune` works for blake2b-256z as for the other algorithms.
@@ -347,19 +361,30 @@ start with `run.sh` (as root, or as a member of the `render` group). `--tune` wo
 mercahash as for the other algorithms. On Hive OS set the **Hash algorithm** field to
 `mercahash`. The 1% dev fee applies the same way.
 
-### Dual mining (`nebhash` + `mercahash`)
+### Dual mining (six GPU pairs)
 
-Mine `nebhash` and `mercahash` at the same time on the same GPU (NVIDIA CUDA and Linux AMD OpenCL):
+Mine two algorithms at the same time on the same GPU (NVIDIA CUDA and Linux AMD OpenCL,
+including 6–8 GB cards). Supported pairs:
+
+- `blake2b-256z + mercahash` (`--algo blake2b-256z --dual-algo mercahash`)
+- `rgrpow01 + mercahash` (`--algo rgrpow01 --dual-algo mercahash`)
+- `whirlpool + mercahash` (`--algo whirlpool --dual-algo mercahash`)
+- `nebhash + mercahash` (`--algo nebhash --dual-algo mercahash`)
+- `nebhash + blake2b-256z` (`--algo nebhash --dual-algo blake2b-256z`)
+- `nebhash + rgrpow01` (`--algo nebhash --dual-algo rgrpow01`)
 
 ```
 --algo nebhash --pool stratum+tcp://neb.pool.axehub.app:3341 --wallet YOUR_NEB_ADDRESS \
   --dual-algo mercahash --dual-pool stratum+tcp://mca.pool.axehub.app:3340 --dual-wallet YOUR_MCA_ADDRESS \
-  --dual-pass x --dual-split 50
+  --dual-pass x --dual-split auto
 ```
 
-`--dual-split` sets the percentage of GPU time given to `nebhash` (`10`–`90`, default `50`; the rest goes to `mercahash`). Optional flags: `--dual-pass P` (default `x`), `--dual-worker NAME`, `--dual-fallback h:p[,h:p...]`, and `--dual-vram-mb N` (MiB memory cap for `mercahash`, default: auto).
+- **`--dual-split auto|10..90`** (`dual_split = auto` or a percentage, default `50`): selects automatic balancing or a fixed percentage for the primary algorithm, and can be adjusted live (`l` in the panel or via HTTP `POST /api/axehub/v1/dual/split`).
+- **Mixed rigs (`--dual-gpus 0,2` / `dual_gpus = 0,2`):** run dual mining on the listed cards while the remaining cards in `--gpus` mine the primary `--algo` solo in the same process.
+- **`--tune` in dual mode (`hashrate|efficiency|balanced|profit`):** tunes clocks for the joint output and efficiency of both algorithms and saves a separate `<conf>.dual_<algo1>_<algo2>.clock` profile.
+- Optional flags: `--dual-pass P` (default `x`), `--dual-worker NAME`, `--dual-fallback h:p[,h:p...]`, and `--dual-vram-mb N` (MiB memory cap for `mercahash`, default: auto).
 
-Config file equivalents (also usable in Hive OS **Extra config arguments**): `dual_algo = mercahash`, `dual_pool`, `dual_wallet`, `dual_pass`, `dual_worker`, `dual_fallback`, `dual_split`, and `dual_vram_mb`. The live status panel, HTTP API, Prometheus `/metrics`, and Hive OS stats report both algorithms. The 1% disclosed dev fee applies to each algorithm.
+Config file equivalents (also usable in Hive OS **Extra config arguments**): `dual_algo`, `dual_pool`, `dual_wallet`, `dual_pass`, `dual_worker`, `dual_fallback`, `dual_split`, `dual_gpus`, and `dual_vram_mb`. The live status panel, HTTP API, Prometheus `/metrics`, Hive OS, and mmpOS stats report both algorithms. The 1% disclosed dev fee applies to each algorithm.
 
 ### Mining through a SOCKS5 proxy
 
@@ -437,7 +462,10 @@ print `self-test PASS`.
 
 ```
 --config FILE             use this config instead of axehub-miner.conf
---pool host:port          the pool to mine on
+--pool [scheme://]host:port
+                          the pool to mine on; prefix with `stratum+ssl://` or
+                          `stratum+tls://` for Stratum over TLS
+--tls-no-verify           skip TLS certificate verification for TLS pools (config `tls_no_verify`)
 --wallet ADDR             your payout address
 --pass P                  the pool password (d=1: fixed difficulty 1, whirlpool only)
 --worker NAME             names this rig to the pool
@@ -447,13 +475,15 @@ print `self-test PASS`.
                           (config `proxy`)
 --algo NAME               whirlpool | bc3hash | sha3-256t | qpow | poscan | rgrpow01 |
                           nebhash | blake2b-256z | mercahash
---dual-algo mercahash     GPU dual-mine mercahash alongside --algo nebhash (CUDA, Linux OpenCL)
+--dual-algo ALGO          GPU dual-mine ALGO alongside --algo (CUDA, Linux OpenCL):
+                          mercahash | blake2b-256z | rgrpow01 (see "Dual mining")
 --dual-pool host:port     stratum pool for the secondary algorithm (config `dual_pool`)
 --dual-wallet ADDR        payout address for the secondary algorithm (config `dual_wallet`)
 --dual-pass P             pool password for the secondary algorithm (default `x`, config `dual_pass`)
 --dual-worker NAME        worker name for the secondary algorithm (config `dual_worker`)
 --dual-fallback h:p[,...] backup pools for the secondary algorithm (config `dual_fallback`)
---dual-split N            % GPU time for nebhash in dual mode (10..90, default 50, config `dual_split`)
+--dual-split auto|10..90  automatic or fixed % split for primary algo (default 50, config `dual_split`)
+--dual-gpus 0,2           subset of GPUs for dual mode; other cards mine solo (config `dual_gpus`)
 --dual-vram-mb N          memory cap (MiB) for mercahash in dual mode (default: auto, config `dual_vram_mb`)
 --neb-dataset FILE        the nebhash dataset file (default: found beside the miner, or
                           fetched once)

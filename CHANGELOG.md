@@ -2,6 +2,16 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.5.1] - 2026-12-16
+
+Faster `nebhash` on NVIDIA and AMD GPUs, smoother `mercahash` share submission across vardiff changes, and automatic full-GPU fallback in dual mining during pool outages.
+
+### Changed
+- **nebhash:** faster mining on NVIDIA (CUDA) and Linux AMD (OpenCL) GPUs, including better utilization on larger-VRAM AMD cards and noticeably higher throughput on the heaviest network models.
+- **mercahash (solo and dual):** smoother mining and fewer stale shares across pool difficulty (vardiff) changes and share submissions.
+- **Dual mining:** automatically redirects full GPU capacity to the active algorithm whenever the other pool is temporarily unavailable, and returns smoothly to the configured split once the connection recovers.
+- Existing configs and Hive OS / mmpOS / SMOS flight sheets keep working; 2.5.1 is a drop-in update from 2.5.0.
+
 ## [2.5.0] - 2026-12-15
 
 Six GPU dual-mining pairs, dynamic `--dual-split auto`, mixed-rig `--dual-gpus`, dual-mode `--tune`, Stratum over TLS, pool RTT and stale share telemetry, mmpOS/SMOS integrations, starter scripts, and expanded Docker default pools.

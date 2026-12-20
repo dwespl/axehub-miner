@@ -2,6 +2,28 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.6.0] - 2026-12-20
+
+Eight GPU dual-mining pairs with per-GPU splits, Triple-Mining with CPU RandomX (0% fee), Windows AMD Radeon OpenCL support, manual OC and fan/VRAM thermal controls, per-GPU and minimum-hashrate watchdogs, LAN Fleet dashboard, webhooks, live electricity cost, offline benchmarking, and a first-run setup wizard.
+
+### Added
+- **Eight GPU dual-mining pairs:** adds `poscan + mercahash` and `nebhash + poscan` alongside the existing six pairs (`nebhash + mercahash`, `blake2b-256z + mercahash`, `rgrpow01 + mercahash`, `whirlpool + mercahash`, `nebhash + blake2b-256z`, `nebhash + rgrpow01`).
+- **Per-GPU `--dual-split` and 8 GB VRAM concurrency:** configure independent splits per card (e.g. `45,60` or `0:45,1:auto`) alongside `auto` and `10..90`, with concurrent `nebhash + mercahash` dual mining on 8 GB VRAM cards as well.
+- **Triple-Mining (`GPU Coin 1 + GPU Coin 2 + CPU RandomX 0% fee`):** run two GPU algorithms together with CPU `rx/0` at 0% fee. Features a redesigned 78-column live TUI panel (both GPU rates in the header, `TOT` summary row, dual sparkline chart, dedicated CPU/`rx/0` pool row, and `h` to hide identifiers) and an updated Web UI.
+- **Windows AMD Radeon (OpenCL):** solo mining for `poscan`, `nebhash`, `blake2b-256z`, and `mercahash`, as well as all eight GPU dual-mining pairs, on discrete AMD Radeon GPUs under Windows.
+- **Manual OC, power limits, VRAM/hotspot temperature, and fan control:** per-GPU `--cclock`, `--mclock`, `--coff` (`--cclock-offset`), `--moff` (`--mclock-offset`), `--pl` (`--power-limit`), `--mem-temp`, `--fan`, and `--target-temp`, with automatic restore on exit and expanded clock/VRAM telemetry.
+- **Rig watchdogs:** per-GPU soft watchdog (`--gpu-watchdog`) that restarts a single card without interrupting the remaining GPUs, plus rig-level minimum-hashrate watchdogs (`--min-hashrate`, `--dual-min-hashrate`).
+- **Fleet dashboard, webhooks, electricity cost, benchmark, and setup wizard:**
+  - Built-in **Fleet** tab in the Web UI (`--fleet`) for monitoring multiple LAN rigs in one view.
+  - Native Discord, Telegram, and JSON alerts (`--webhook`, `--webhook-interval`, `--webhook-test`).
+  - Live session and daily electricity cost display (`--kwh`).
+  - Offline benchmark modes (`--benchmark`, `--benchmark-all`, `--benchmark-json`).
+  - Interactive console first-run setup wizard and 15 ready-to-edit launcher scripts (7 solo + 8 dual) in `examples/`.
+
+### Changed
+- **Performance and continuity:** faster `bc3hash` on NVIDIA CUDA and AMD OpenCL, refined `nebhash` model classification, and continuous `mercahash` mining across `clean=0` jobs and `--solo` GBT polling.
+- Existing configs and Hive OS / mmpOS / SMOS flight sheets keep working; 2.6.0 is a drop-in update from 2.5.1.
+
 ## [2.5.1] - 2026-12-16
 
 Faster `nebhash` on NVIDIA and AMD GPUs, smoother `mercahash` share submission across vardiff changes, and automatic full-GPU fallback in dual mining during pool outages.

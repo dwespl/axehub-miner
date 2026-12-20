@@ -11,11 +11,11 @@ A fast multi-backend **solo miner** for nine proof-of-work algorithms from one b
 - **CapStash (CAP)** — whirlpool (default)
 - **BitcoinIII (BC3)** — bc3hash (`--algo bc3hash`; the pre-fork `sha3-256t` still works)
 - **Quantus** — qpow (`--algo qpow`)
-- **Numen** — poscan (`--algo poscan`; NVIDIA via CUDA, AMD via OpenCL on Linux)
+- **Numen** — poscan (`--algo poscan`; NVIDIA via CUDA, AMD via OpenCL)
 - **RIGOR** — rgrpow01 (`--algo rgrpow01`; NVIDIA via CUDA, AMD via OpenCL or Vulkan)
-- **NEB** — nebhash (`--algo nebhash`; NVIDIA via CUDA, AMD via OpenCL on Linux)
-- **Proxima (PROX)** — blake2b-256z (`--algo blake2b-256z`; NVIDIA via CUDA, AMD via OpenCL on Linux)
-- **Mercatura (MCA)** — mercahash (`--algo mercahash`, or `mca`; NVIDIA via CUDA, AMD via OpenCL on Linux)
+- **NEB** — nebhash (`--algo nebhash`; NVIDIA via CUDA, AMD via OpenCL)
+- **Proxima (PROX)** — blake2b-256z (`--algo blake2b-256z`; NVIDIA via CUDA, AMD via OpenCL)
+- **Mercatura (MCA)** — mercahash (`--algo mercahash`, or `mca`; NVIDIA via CUDA, AMD via OpenCL)
 
 It mines on NVIDIA (CUDA), AMD (OpenCL or Vulkan), Intel &
 other GPUs (Vulkan), or CPU (x86-64), on **Windows, Linux and Hive OS**. Live TUI + HTTP status, bit-exact GPU==CPU self-test,
@@ -33,26 +33,32 @@ and they are what the examples below use.
 - **Four backends in one binary:** CUDA, OpenCL, Vulkan and CPU. `--list-algos` prints
   each algorithm with its backends, `--list-devices` the cards the miner sees. whirlpool,
   sha3-256t and qpow run on any backend; bc3hash on NVIDIA (CUDA), other GPUs (OpenCL) and
-  the CPU; poscan, nebhash, blake2b-256z and mercahash on NVIDIA (CUDA) and AMD (OpenCL, Linux) only; rgrpow01 on
+  the CPU; poscan, nebhash, blake2b-256z and mercahash on NVIDIA (CUDA) and discrete AMD (OpenCL) only; rgrpow01 on
   NVIDIA (CUDA) and AMD (OpenCL or Vulkan).
-- **Live control while mining:** a keyboard panel and a built-in HTTP page — pause per
-  device, change the pool, wallet, worker, or dual split (`l`) on the fly, save to the config, restart.
-  Press `h`, or use **Hide IDs** on the page, to blank the pool, wallet and worker for a
-  screenshot.
-- **Monitoring:** XMRig-compatible `/1/summary` and `/2/summary` and a Prometheus
-  `/metrics` endpoint (including pool `RTT` via `axehub_pool_rtt_ms`, stale shares via `axehub_shares_stale_total`, and dual-mining split), ready for existing dashboards.
+- **Live control while mining:** a redesigned 78-column keyboard panel (dual rates in the header,
+  `TOT` row, dual sparkline, separate CPU/`rx/0` row) and an updated built-in HTTP page with a
+  multi-rig **Fleet** tab (`--fleet`) — pause per device, change the pool, wallet, worker, or dual
+  split (`l`) on the fly, save to the config, restart. Press `h`, or use **Hide IDs** on the page,
+  to blank the pool, wallet and worker for a screenshot.
+- **Monitoring & alerts:** XMRig-compatible `/1/summary` and `/2/summary` and a Prometheus
+  `/metrics` endpoint (including pool `RTT` via `axehub_pool_rtt_ms`, stale shares via `axehub_shares_stale_total`,
+  clocks/VRAM telemetry, and dual-mining split), live electricity cost (`--kwh`), and native Discord / Telegram / JSON
+  webhooks (`--webhook`).
 - **Stratum over TLS:** connect to TLS pools with `stratum+ssl://` or `stratum+tls://` (including through `--proxy socks5://`), with optional `--tls-no-verify`.
-- **Built-in tuner:** `--tune hashrate|efficiency|balanced|profit` sets the core and
+- **Manual OC, thermal & fan control:** per-GPU `--cclock`, `--mclock`, `--coff` (`--cclock-offset`), `--moff` (`--mclock-offset`), `--pl` (`--power-limit`), `--mem-temp`, `--fan`, and `--target-temp` with automatic restore on exit.
+- **Built-in tuner & offline benchmark:** `--tune hashrate|efficiency|balanced|profit` sets the core and
   memory clock on NVIDIA and the power cap on AMD on Linux, saves the point beside the
   config and re-applies it at start. `--tune performance` (NVIDIA) instead applies a safe
   automatic core-clock overclock — each step verified bit-exact — for a higher sustained
-  hash rate; the card returns to its defaults when the miner exits.
+  hash rate; the card returns to its defaults when the miner exits. `--benchmark` / `--benchmark-all`
+  (with optional `--benchmark-json`) run offline scorecards without a pool or wallet.
 - **Correctness check:** `--selftest` proves every GPU kernel bit-exact against a CPU
   reference.
 - **Pool-agnostic:** no hardcoded pool; `--fallback` takes one or more backup pools and
   the miner fails back to the first.
-- **Rig safety:** a per-device temperature limit with automatic pause and resume, plus an
-  optional watchdog and emergency power-off, both off by default.
+- **Rig safety:** per-device core and VRAM/hotspot temperature limits (`--temp`, `--mem-temp`) with automatic pause and resume,
+  per-GPU soft watchdog (`--gpu-watchdog`) that restarts a single card without interrupting others, minimum-hashrate watchdogs
+  (`--min-hashrate`, `--dual-min-hashrate`), plus an optional `--watchdog-timeout` and emergency power-off, both off by default.
 - **Diagnostics:** `--log-file` with rotation, and `--report` for a bundle with the wallet
   and password hidden.
 
@@ -62,10 +68,10 @@ Grab the archive for your OS from the [latest release](../../releases/latest):
 
 | OS | Archive | Backends |
 |----|---------|----------|
-| Windows x64 | `axehub-miner-v2.5.1-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.5.1-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — AMD | `axehub-miner-v2.5.1-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
-| Hive OS     | `axehub-miner-2.5.1.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Windows x64 | `axehub-miner-v2.6.0-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.6.0-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — AMD | `axehub-miner-v2.6.0-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
+| Hive OS     | `axehub-miner-2.6.0.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
 
 To mine bc3hash, poscan, nebhash, blake2b-256z or mercahash on an AMD card on Linux, take the **AMD** package. Everyone
 else on Linux wants the smaller one. whirlpool and sha3-256t run on AMD there through Vulkan;
@@ -85,7 +91,7 @@ and wallet; the images work directly too:
 | `ghcr.io/dwespl/axehub-miner:amd` | AMD GPUs (OpenCL) — exposes `/dev/dri` + `/dev/kfd` |
 | `ghcr.io/dwespl/axehub-miner:cpu` | any x86-64 host, CPU only |
 
-Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.5.1-nvidia`); images are `linux/amd64`.
+Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.6.0-nvidia`); images are `linux/amd64`.
 
 ```sh
 # NVIDIA — set wallet and algorithm; the pool defaults to AxeHub's own
@@ -129,23 +135,23 @@ use a Linux x86-64 host or the native packages.
 
 **Windows**
 1. Extract the zip.
-2. Open `axehub-miner.conf` and set `wallet` to your payout address — or edit one of the
-   12 ready-made solo and dual starter scripts in `examples\`.
-3. Run `axehub-miner.exe` (or the edited script from `examples\`).
+2. Run `axehub-miner.exe` to launch the interactive first-run setup wizard (or edit
+   `axehub-miner.conf` / one of the 15 ready-made solo and dual launcher scripts in `examples\`).
+3. When using a script, run the edited file from `examples\`.
 
 **Linux**
 ```sh
-tar -xzf axehub-miner-v2.5.1-linux-x64.tar.gz
-cd axehub-miner-v2.5.1-linux-x64
+tar -xzf axehub-miner-v2.6.0-linux-x64.tar.gz
+cd axehub-miner-v2.6.0-linux-x64
 chmod +x axehub-miner libcap_cuda.so
-# edit axehub-miner.conf (or one of the 12 scripts in examples/) -> set your wallet
+# run ./axehub-miner for the setup wizard, or edit axehub-miner.conf / examples/ (15 scripts)
 ./axehub-miner
 ```
 
 **Linux, an AMD card (bc3hash shown; qpow, poscan, rgrpow01, nebhash and blake2b-256z start the same way)**
 ```sh
-tar -xzf axehub-miner-v2.5.1-linux-x64-amd.tar.gz
-cd axehub-miner-v2.5.1-linux-x64-amd
+tar -xzf axehub-miner-v2.6.0-linux-x64-amd.tar.gz
+cd axehub-miner-v2.6.0-linux-x64-amd
 # edit axehub-miner.conf -> wallet = bc1..., algo = bc3hash,
 # pool = pool.axehub.app:3338, password = x
 sudo ./run.sh
@@ -155,7 +161,7 @@ root to install the GPU builtins to `/usr/lib/clc`, and the card needs its rende
 later runs need root or membership of the `render` group. Requires glibc 2.35 or newer
 (Ubuntu 22.04, Debian 12 or newer).
 
-A live status panel appears (showing pool ping `RTT`, separate `stale` share counts, `nebhash` model class `heavy`/`med-heavy`/`mid`/`light`, and per-GPU readouts for both algorithms in dual mode); the pool credits blocks to your address (solo).
+A live 78-column status panel appears (showing both GPU rates in the header during dual mining, a `TOT` row, dual sparkline, separate CPU/`rx/0` row, pool ping `RTT`, separate `stale` share counts, `nebhash` model class `heavy`/`med-heavy`/`mid`/`light`, live power cost with `--kwh`, and per-GPU readouts); the pool credits blocks to your address (solo).
 Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worker,
 `t` temperature limit, `l` dual split (in dual mode), `s` save those to the config, `d` details, `u` tune,
 `e` tune mode, `r` restart, `h` hide IDs, `q` stop. The `--http` status page has the same controls.
@@ -169,7 +175,7 @@ Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worke
    field also accepts a literal address instead of `%WAL%`.
 2. Create a Flight Sheet, pick **Custom** as the miner, and set the pool to
    **Configure in miner**.
-3. **Installation URL** — the URL of `axehub-miner-2.5.1.tar.gz` from the
+3. **Installation URL** — the URL of `axehub-miner-2.6.0.tar.gz` from the
    [latest release](../../releases/latest). **Miner name** — `axehub-miner`.
 4. Fill in the flight sheet:
 
@@ -242,8 +248,8 @@ from the OC tab stays in place.
 
 **mmpOS and SimpleMining OS (SMOS)**
 
-Both Linux release tarballs (`axehub-miner-v2.5.1-linux-x64.tar.gz` for NVIDIA/CPU and
-`axehub-miner-v2.5.1-linux-x64-amd.tar.gz` for AMD) include built-in Custom Miner
+Both Linux release tarballs (`axehub-miner-v2.6.0-linux-x64.tar.gz` for NVIDIA/CPU and
+`axehub-miner-v2.6.0-linux-x64-amd.tar.gz` for AMD) include built-in Custom Miner
 integrations — point the OS directly at the release tarball URL:
 
 - **mmpOS:** includes `mmp-manifest.json` and `mmp-stats.sh` (reads the local HTTP API
@@ -267,7 +273,7 @@ Linux, AMD cards use the `linux-x64-amd` package; the 1% dev fee applies the sam
 
 ### Mining Numen (poscan)
 
-poscan is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL on Linux); it has no CPU
+poscan is a **GPU-only** algorithm — NVIDIA (CUDA) or discrete AMD (OpenCL on Windows, Linux and Hive OS); it has no CPU
 or Vulkan form. AxeHub runs a poscan pool — use your Numen address as the wallet:
 
 ```
@@ -302,7 +308,7 @@ the same way.
 ### Mining NEB (nebhash)
 
 nebhash is a **GPU-only** algorithm — NVIDIA (CUDA; GTX 16xx and newer, including RTX 50xx —
-GTX 10xx is not supported) or AMD (OpenCL on Linux and Hive OS); it has no CPU or Vulkan form.
+GTX 10xx is not supported) or discrete AMD (OpenCL on Windows, Linux and Hive OS); it has no CPU or Vulkan form.
 AxeHub runs a nebhash pool — use your NEB address as the wallet:
 
 ```
@@ -329,7 +335,7 @@ that also drives a display or is shared with other programs, cap it with `--neb-
 
 ### Mining Proxima (blake2b-256z)
 
-blake2b-256z is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL on Linux and Hive OS);
+blake2b-256z is a **GPU-only** algorithm — NVIDIA (CUDA) or discrete AMD (OpenCL on Windows, Linux and Hive OS);
 it has no CPU or Vulkan form. AxeHub runs a blake2b-256z pool:
 
 ```
@@ -345,7 +351,7 @@ same way.
 
 ### Mining Mercatura (mercahash)
 
-mercahash is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL on Linux and Hive OS);
+mercahash is a **GPU-only** algorithm — NVIDIA (CUDA) or discrete AMD (OpenCL on Windows, Linux and Hive OS);
 it has no CPU or Vulkan form. Mine it on AxeHub Pool (0% fee, solo) with your Mercatura
 address as the wallet:
 
@@ -361,17 +367,20 @@ start with `run.sh` (as root, or as a member of the `render` group). `--tune` wo
 mercahash as for the other algorithms. On Hive OS set the **Hash algorithm** field to
 `mercahash`. The 1% dev fee applies the same way.
 
-### Dual mining (six GPU pairs)
+### Dual mining (eight GPU pairs)
 
-Mine two algorithms at the same time on the same GPU (NVIDIA CUDA and Linux AMD OpenCL,
-including 6–8 GB cards). Supported pairs:
+Mine two algorithms at the same time on the same GPU (NVIDIA CUDA — including concurrent
+`nebhash + mercahash` on 8 GB VRAM cards — and discrete AMD OpenCL on Windows, Linux and Hive OS).
+Supported pairs:
 
 - `blake2b-256z + mercahash` (`--algo blake2b-256z --dual-algo mercahash`)
 - `rgrpow01 + mercahash` (`--algo rgrpow01 --dual-algo mercahash`)
 - `whirlpool + mercahash` (`--algo whirlpool --dual-algo mercahash`)
+- `poscan + mercahash` (`--algo poscan --dual-algo mercahash`)
 - `nebhash + mercahash` (`--algo nebhash --dual-algo mercahash`)
 - `nebhash + blake2b-256z` (`--algo nebhash --dual-algo blake2b-256z`)
 - `nebhash + rgrpow01` (`--algo nebhash --dual-algo rgrpow01`)
+- `nebhash + poscan` (`--algo nebhash --dual-algo poscan`)
 
 ```
 --algo nebhash --pool stratum+tcp://neb.pool.axehub.app:3341 --wallet YOUR_NEB_ADDRESS \
@@ -379,13 +388,14 @@ including 6–8 GB cards). Supported pairs:
   --dual-pass x --dual-split auto
 ```
 
-- **`--dual-split auto|10..90`** (`dual_split = auto` or a percentage, default `50`): selects automatic balancing or a fixed percentage for the primary algorithm, and can be adjusted live (`l` in the panel or via HTTP `POST /api/axehub/v1/dual/split`).
+- **`--dual-split SPEC`** (`dual_split` in config, default `50`): accepts `auto`, a global percentage `10..90`, or per-GPU specs (e.g. `45,60` or `0:45,1:auto`), and can be adjusted live (`l` in the panel or via HTTP `POST /api/axehub/v1/dual/split`).
+- **Triple-Mining:** combine any GPU dual-mining pair with CPU RandomX (`--xmr-pool` + `--xmr-wallet`, 0% dev fee).
 - **Mixed rigs (`--dual-gpus 0,2` / `dual_gpus = 0,2`):** run dual mining on the listed cards while the remaining cards in `--gpus` mine the primary `--algo` solo in the same process.
 - **`--tune` in dual mode (`hashrate|efficiency|balanced|profit`):** tunes clocks for the joint output and efficiency of both algorithms and saves a separate `<conf>.dual_<algo1>_<algo2>.clock` profile.
 - **Automatic pool-outage fallback:** if either pool is temporarily unavailable, the miner redirects full GPU capacity to the active algorithm and returns smoothly to the configured split once the connection recovers.
-- Optional flags: `--dual-pass P` (default `x`), `--dual-worker NAME`, `--dual-fallback h:p[,h:p...]`, and `--dual-vram-mb N` (MiB memory cap for `mercahash`, default: auto).
+- Optional flags: `--dual-pass P` (default `x`), `--dual-worker NAME`, `--dual-fallback h:p[,h:p...]`, `--dual-min-hashrate RATE[,S]`, and `--dual-vram-mb N` (MiB memory cap for `mercahash`, default: auto).
 
-Config file equivalents (also usable in Hive OS **Extra config arguments**): `dual_algo`, `dual_pool`, `dual_wallet`, `dual_pass`, `dual_worker`, `dual_fallback`, `dual_split`, `dual_gpus`, and `dual_vram_mb`. The live status panel, HTTP API, Prometheus `/metrics`, Hive OS, and mmpOS stats report both algorithms. The 1% disclosed dev fee applies to each algorithm.
+Config file equivalents (also usable in Hive OS **Extra config arguments**): `dual_algo`, `dual_pool`, `dual_wallet`, `dual_pass`, `dual_worker`, `dual_fallback`, `dual_split`, `dual_gpus`, `dual_min_hashrate`, and `dual_vram_mb`. The live status panel, HTTP API, Prometheus `/metrics`, Hive OS, and mmpOS stats report both algorithms. The 1% disclosed dev fee applies to each GPU algorithm.
 
 ### Mining through a SOCKS5 proxy
 
@@ -438,6 +448,7 @@ axehub-miner --algo poscan --selftest    # Numen (poscan)
 axehub-miner --algo rgrpow01 --selftest  # RIGOR (rgrpow01)
 axehub-miner --algo nebhash --selftest   # NEB (nebhash; needs its dataset file)
 axehub-miner --algo blake2b-256z --selftest # Proxima (blake2b-256z)
+axehub-miner --algo mercahash --selftest    # Mercatura (mercahash)
 ```
 Runs a bit-exact GPU==CPU correctness check against a known test vector. It must
 print `self-test PASS`.
@@ -476,14 +487,14 @@ print `self-test PASS`.
                           (config `proxy`)
 --algo NAME               whirlpool | bc3hash | sha3-256t | qpow | poscan | rgrpow01 |
                           nebhash | blake2b-256z | mercahash
---dual-algo ALGO          GPU dual-mine ALGO alongside --algo (CUDA, Linux OpenCL):
-                          mercahash | blake2b-256z | rgrpow01 (see "Dual mining")
+--dual-algo ALGO          GPU dual-mine ALGO alongside --algo (CUDA, discrete AMD OpenCL):
+                          mercahash | blake2b-256z | rgrpow01 | poscan (see "Dual mining")
 --dual-pool host:port     stratum pool for the secondary algorithm (config `dual_pool`)
 --dual-wallet ADDR        payout address for the secondary algorithm (config `dual_wallet`)
 --dual-pass P             pool password for the secondary algorithm (default `x`, config `dual_pass`)
 --dual-worker NAME        worker name for the secondary algorithm (config `dual_worker`)
 --dual-fallback h:p[,...] backup pools for the secondary algorithm (config `dual_fallback`)
---dual-split auto|10..90  automatic or fixed % split for primary algo (default 50, config `dual_split`)
+--dual-split SPEC         auto, 10..90, or per-GPU (e.g. 45,60 or 0:45,1:auto; config `dual_split`)
 --dual-gpus 0,2           subset of GPUs for dual mode; other cards mine solo (config `dual_gpus`)
 --dual-vram-mb N          memory cap (MiB) for mercahash in dual mode (default: auto, config `dual_vram_mb`)
 --neb-dataset FILE        the nebhash dataset file (default: found beside the miner, or
@@ -510,10 +521,30 @@ print `self-test PASS`.
 --list-algos              print the algorithms and their backends, then exit
 --list-devices            print the devices the miner sees, then exit
 --version                 print the version, then exit
---temp C                  pause a device above C, resume 5 below
+--temp C                  pause a device above core temp C, resume 5 below
+--mem-temp C              pause a device at VRAM/hotspot temp C (50..115, 0/off; config `mem_temp`)
+--fan SPEC                per-GPU fixed fan speed % (restored on exit; config `fan`)
+--target-temp SPEC        per-GPU closed-loop target temperature C (restored on exit; config `target_temp`)
+--cclock SPEC             manual per-GPU core clock lock (MHz, restored on exit; config `cclock`)
+--mclock SPEC             manual per-GPU memory clock lock (MHz, restored on exit; config `mclock`)
+--coff SPEC               manual per-GPU core clock offset (MHz; alias `--cclock-offset`)
+--moff SPEC               manual per-GPU memory clock offset (MHz; alias `--mclock-offset`)
+--pl SPEC                 manual per-GPU power limit (W, restored on exit; alias `--power-limit`)
+--gpu-watchdog PCT[,S]    per-GPU soft watchdog (0/off disables; config `gpu_watchdog`)
+--min-hashrate RATE[,S]   restart if total rate stays below RATE for S s (config `min_hashrate`)
+--dual-min-hashrate RATE[,S]
+                          same minimum-hashrate watchdog for the dual coin (config `dual_min_hashrate`)
+--kwh PRICE               electricity rate per kWh for live cost display (and `--tune profit`)
 --shutdown-temperature C  power the host off if a device reaches C (off by default)
 --watchdog-timeout S      restart if a device makes no progress for S seconds
                           (off by default)
+--benchmark [S]           offline single-algo benchmark scorecard (default 20 s; no pool/wallet)
+--benchmark-all [S]       offline benchmark across supported algorithms
+--benchmark-json FILE     write benchmark results to JSON
+--fleet h1:p1[,h2:p2...]  enable the LAN **Fleet** dashboard tab in the Web UI (config `fleet`)
+--webhook URL             Discord, Telegram, or generic JSON alerts (config `webhook`)
+--webhook-interval MIN    periodic webhook status interval (config `webhook_interval`)
+--webhook-test            send a test webhook message and exit
 --log-file PATH           also append the log here (rotated)
 --report [PATH]           write a diagnostic bundle with the wallet and password hidden
 --http PORT               status page + API, localhost only
@@ -530,15 +561,15 @@ print `self-test PASS`.
 ## Dev fee
 
 This build mines **1%** of the time to the developer's address (disclosed, and
-announced in the log) on whirlpool, bc3hash, qpow, poscan, rgrpow01, nebhash and blake2b-256z. The other 99% goes
+announced in the log) on whirlpool, bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash. The other 99% goes
 entirely to your configured wallet.
 
-The optional **Monero (XMR) dual-mine carries no dev fee (0%)**.
+The optional **Monero (XMR) dual/triple-mine (`rx/0`) carries no dev fee (0%)**.
 
-## Monero (XMR) dual-mine (optional)
+## Monero (XMR) dual-mine / Triple-Mining (optional)
 
-Idle CPU cores can mine **Monero (RandomX)** at the same time the GPU mines
-CAP or BC3 — free extra revenue at **0% dev fee** (100% of the XMR goes to your
+Spare CPU cores can mine **Monero (RandomX, `rx/0`)** at the same time the GPU mines
+solo or dual — extra revenue at **0% dev fee** (100% of the XMR goes to your
 wallet). Off by default; enable it by setting `xmr_pool` + `xmr_wallet` in
 `axehub-miner.conf` (or `--xmr-pool` / `--xmr-wallet`). Needs ~2 GB RAM for the
 RandomX dataset.

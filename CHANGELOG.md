@@ -2,6 +2,19 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.6.1] - 2026-12-21
+
+Higher `nebhash` performance on NVIDIA CUDA GPUs (solo and dual mining), Windows AMD Radeon power/clock/VRAM telemetry and fan control, 2D dual-mode `--tune` (`clock x split`), and refined `--fleet` and `--tune performance` behavior.
+
+### Added
+- **Windows AMD Radeon telemetry and fan control:** reads board power (`W` and efficiency), core and memory clocks (`MHz`), and VRAM/hotspot temperature (`--mem-temp`), and supports fixed fan speed (`--fan`) and closed-loop target temperature (`--target-temp`) with automatic restore on exit on AMD Radeon GPUs under Windows.
+- **Dual-mode `--tune` (`clock x split`):** automatically picks the `--dual-split` ratio per GPU for the tuned setting, saves it to a `.split` profile next to the config, and keeps `auto` dynamic adaptation active across `nebhash` model-class changes.
+
+### Changed
+- **nebhash (solo and dual mining):** higher performance on NVIDIA (CUDA) GPUs, with particularly strong gains on medium-heavy and heavy network models and in `nebhash + mercahash` dual mining.
+- **Fleet dashboard (`--fleet`) and `--tune performance`:** refined remote controls for configured `--fleet` hosts and smoother memory-clock state transitions during `--tune performance`.
+- Existing configs and Hive OS / mmpOS / SMOS flight sheets keep working; 2.6.1 is a drop-in update from 2.6.0.
+
 ## [2.6.0] - 2026-12-20
 
 Eight GPU dual-mining pairs with per-GPU splits, Triple-Mining with CPU RandomX (0% fee), Windows AMD Radeon OpenCL support, manual OC and fan/VRAM thermal controls, per-GPU and minimum-hashrate watchdogs, LAN Fleet dashboard, webhooks, live electricity cost, offline benchmarking, and a first-run setup wizard.

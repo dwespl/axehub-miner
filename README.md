@@ -45,7 +45,7 @@ and they are what the examples below use.
   clocks/VRAM telemetry, and dual-mining split), live electricity cost (`--kwh`), and native Discord / Telegram / JSON
   webhooks (`--webhook`).
 - **Stratum over TLS:** connect to TLS pools with `stratum+ssl://` or `stratum+tls://` (including through `--proxy socks5://`), with optional `--tls-no-verify`.
-- **Manual OC, thermal & fan control:** per-GPU `--cclock`, `--mclock`, `--coff` (`--cclock-offset`), `--moff` (`--mclock-offset`), `--pl` (`--power-limit`), `--mem-temp`, `--fan`, and `--target-temp` with automatic restore on exit.
+- **Manual OC, thermal & fan control:** per-GPU `--cclock`, `--mclock`, `--coff` (`--cclock-offset`), `--moff` (`--mclock-offset`), `--pl` (`--power-limit`), `--mem-temp`, `--fan`, and `--target-temp` with automatic restore on exit, including board power, clock, VRAM/hotspot temperature telemetry, and fan control on AMD Radeon GPUs under Windows.
 - **Built-in tuner & offline benchmark:** `--tune hashrate|efficiency|balanced|profit` sets the core and
   memory clock on NVIDIA and the power cap on AMD on Linux, saves the point beside the
   config and re-applies it at start. `--tune performance` (NVIDIA) instead applies a safe
@@ -68,10 +68,10 @@ Grab the archive for your OS from the [latest release](../../releases/latest):
 
 | OS | Archive | Backends |
 |----|---------|----------|
-| Windows x64 | `axehub-miner-v2.6.0-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.6.0-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — AMD | `axehub-miner-v2.6.0-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
-| Hive OS     | `axehub-miner-2.6.0.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Windows x64 | `axehub-miner-v2.6.1-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.6.1-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — AMD | `axehub-miner-v2.6.1-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
+| Hive OS     | `axehub-miner-2.6.1.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
 
 To mine bc3hash, poscan, nebhash, blake2b-256z or mercahash on an AMD card on Linux, take the **AMD** package. Everyone
 else on Linux wants the smaller one. whirlpool and sha3-256t run on AMD there through Vulkan;
@@ -91,7 +91,7 @@ and wallet; the images work directly too:
 | `ghcr.io/dwespl/axehub-miner:amd` | AMD GPUs (OpenCL) — exposes `/dev/dri` + `/dev/kfd` |
 | `ghcr.io/dwespl/axehub-miner:cpu` | any x86-64 host, CPU only |
 
-Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.6.0-nvidia`); images are `linux/amd64`.
+Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.6.1-nvidia`); images are `linux/amd64`.
 
 ```sh
 # NVIDIA — set wallet and algorithm; the pool defaults to AxeHub's own
@@ -141,8 +141,8 @@ use a Linux x86-64 host or the native packages.
 
 **Linux**
 ```sh
-tar -xzf axehub-miner-v2.6.0-linux-x64.tar.gz
-cd axehub-miner-v2.6.0-linux-x64
+tar -xzf axehub-miner-v2.6.1-linux-x64.tar.gz
+cd axehub-miner-v2.6.1-linux-x64
 chmod +x axehub-miner libcap_cuda.so
 # run ./axehub-miner for the setup wizard, or edit axehub-miner.conf / examples/ (15 scripts)
 ./axehub-miner
@@ -150,8 +150,8 @@ chmod +x axehub-miner libcap_cuda.so
 
 **Linux, an AMD card (bc3hash shown; qpow, poscan, rgrpow01, nebhash and blake2b-256z start the same way)**
 ```sh
-tar -xzf axehub-miner-v2.6.0-linux-x64-amd.tar.gz
-cd axehub-miner-v2.6.0-linux-x64-amd
+tar -xzf axehub-miner-v2.6.1-linux-x64-amd.tar.gz
+cd axehub-miner-v2.6.1-linux-x64-amd
 # edit axehub-miner.conf -> wallet = bc1..., algo = bc3hash,
 # pool = pool.axehub.app:3338, password = x
 sudo ./run.sh
@@ -175,7 +175,7 @@ Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worke
    field also accepts a literal address instead of `%WAL%`.
 2. Create a Flight Sheet, pick **Custom** as the miner, and set the pool to
    **Configure in miner**.
-3. **Installation URL** — the URL of `axehub-miner-2.6.0.tar.gz` from the
+3. **Installation URL** — the URL of `axehub-miner-2.6.1.tar.gz` from the
    [latest release](../../releases/latest). **Miner name** — `axehub-miner`.
 4. Fill in the flight sheet:
 
@@ -248,8 +248,8 @@ from the OC tab stays in place.
 
 **mmpOS and SimpleMining OS (SMOS)**
 
-Both Linux release tarballs (`axehub-miner-v2.6.0-linux-x64.tar.gz` for NVIDIA/CPU and
-`axehub-miner-v2.6.0-linux-x64-amd.tar.gz` for AMD) include built-in Custom Miner
+Both Linux release tarballs (`axehub-miner-v2.6.1-linux-x64.tar.gz` for NVIDIA/CPU and
+`axehub-miner-v2.6.1-linux-x64-amd.tar.gz` for AMD) include built-in Custom Miner
 integrations — point the OS directly at the release tarball URL:
 
 - **mmpOS:** includes `mmp-manifest.json` and `mmp-stats.sh` (reads the local HTTP API
@@ -391,7 +391,7 @@ Supported pairs:
 - **`--dual-split SPEC`** (`dual_split` in config, default `50`): accepts `auto`, a global percentage `10..90`, or per-GPU specs (e.g. `45,60` or `0:45,1:auto`), and can be adjusted live (`l` in the panel or via HTTP `POST /api/axehub/v1/dual/split`).
 - **Triple-Mining:** combine any GPU dual-mining pair with CPU RandomX (`--xmr-pool` + `--xmr-wallet`, 0% dev fee).
 - **Mixed rigs (`--dual-gpus 0,2` / `dual_gpus = 0,2`):** run dual mining on the listed cards while the remaining cards in `--gpus` mine the primary `--algo` solo in the same process.
-- **`--tune` in dual mode (`hashrate|efficiency|balanced|profit`):** tunes clocks for the joint output and efficiency of both algorithms and saves a separate `<conf>.dual_<algo1>_<algo2>.clock` profile.
+- **`--tune` in dual mode (`hashrate|efficiency|balanced|profit`):** tunes `clock x split` per GPU for the joint output and efficiency of both algorithms, saving separate `<conf>.dual_<algo1>_<algo2>.clock` and `.split` profiles while keeping `auto` dynamic adaptation active across `nebhash` model-class changes.
 - **Automatic pool-outage fallback:** if either pool is temporarily unavailable, the miner redirects full GPU capacity to the active algorithm and returns smoothly to the configured split once the connection recovers.
 - Optional flags: `--dual-pass P` (default `x`), `--dual-worker NAME`, `--dual-fallback h:p[,h:p...]`, `--dual-min-hashrate RATE[,S]`, and `--dual-vram-mb N` (MiB memory cap for `mercahash`, default: auto).
 

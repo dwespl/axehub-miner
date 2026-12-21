@@ -6,7 +6,7 @@
 ![GPU backends](https://img.shields.io/badge/GPU-CUDA%20%7C%20OpenCL%20%7C%20Vulkan%20%7C%20CPU-3fd07a)
 ![License](https://img.shields.io/badge/license-proprietary%20(binary--only)-8593a5)
 
-A fast multi-backend **solo miner** for nine proof-of-work algorithms from one binary:
+A fast multi-backend **GPU & CPU miner** (solo, PPLNS & 8-pair GPU dual mining) for nine proof-of-work algorithms from one binary:
 
 - **CapStash (CAP)** — whirlpool (default)
 - **BitcoinIII (BC3)** — bc3hash (`--algo bc3hash`; the pre-fork `sha3-256t` still works)
@@ -22,8 +22,11 @@ other GPUs (Vulkan), or CPU (x86-64), on **Windows, Linux and Hive OS**. Live TU
 a built-in tuner, Prometheus metrics, 1% disclosed dev fee.
 
 There is no pool hardcoded anywhere: point `--pool` at any pool serving these
-coins. Ours are `pool.axehub.app:3336` (CAP) and `pool.axehub.app:3338` (BC3),
-and they are what the examples below use.
+coins. On [AxeHub Pool](https://pool.axehub.app):
+
+- **0%-fee solo pools:** `cap.pool.axehub.app:3336` (CAP), `bc3.pool.axehub.app:3338` (BC3), `rigor.pool.axehub.app:3339` (RIGOR), `mca.pool.axehub.app:3340` (MCA), and `neb.pool.axehub.app:3341` (NEB) *(plus SHA-256 solo pools for BC2 and KV5 on `pool.axehub.app`)*.
+- **1%-fee PPLNS pools:** `bc3.pool.axehub.app:4338` (BC3), `prox.pool.axehub.app:4342` (PROX), and `numen.pool.axehub.app:4343` (NUMN).
+- `qpow` (Quantus) connects to external pools.
 
 > Distributed in **binary form only**. See [Releases](../../releases) for the
 > latest build.
@@ -153,7 +156,7 @@ chmod +x axehub-miner libcap_cuda.so
 tar -xzf axehub-miner-v2.6.1-linux-x64-amd.tar.gz
 cd axehub-miner-v2.6.1-linux-x64-amd
 # edit axehub-miner.conf -> wallet = bc1..., algo = bc3hash,
-# pool = pool.axehub.app:3338, password = x
+# pool = bc3.pool.axehub.app:3338, password = x
 sudo ./run.sh
 ```
 `run.sh` sets up the bundled OpenCL runtime for this process only. The first run needs
@@ -161,7 +164,7 @@ root to install the GPU builtins to `/usr/lib/clc`, and the card needs its rende
 later runs need root or membership of the `render` group. Requires glibc 2.35 or newer
 (Ubuntu 22.04, Debian 12 or newer).
 
-A live 78-column status panel appears (showing both GPU rates in the header during dual mining, a `TOT` row, dual sparkline, separate CPU/`rx/0` row, pool ping `RTT`, separate `stale` share counts, `nebhash` model class `heavy`/`med-heavy`/`mid`/`light`, live power cost with `--kwh`, and per-GPU readouts); the pool credits blocks to your address (solo).
+A live 78-column status panel appears (showing both GPU rates in the header during dual mining, a `TOT` row, dual sparkline, separate CPU/`rx/0` row, pool ping `RTT`, separate `stale` share counts, `nebhash` model class `heavy`/`med-heavy`/`mid`/`light`, live power cost with `--kwh`, and per-GPU readouts); the pool credits blocks or shares to your address (solo or PPLNS).
 Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worker,
 `t` temperature limit, `l` dual split (in dual mode), `s` save those to the config, `d` details, `u` tune,
 `e` tune mode, `r` restart, `h` hide IDs, `q` stop. The `--http` status page has the same controls.
@@ -181,7 +184,7 @@ Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worke
 
    | Field | Value |
    |---|---|
-   | Pool URL (required) | `host:port` — the port is required. `pool.axehub.app:3336` for CAP, `pool.axehub.app:3338` for BC3 |
+   | Pool URL (required) | `host:port` — the port is required. AxeHub Pool: `cap.pool.axehub.app:3336` (CAP, 0% solo), `bc3.pool.axehub.app:3338` (BC3, 0% solo) / `bc3.pool.axehub.app:4338` (BC3, 1% PPLNS), `rigor.pool.axehub.app:3339` (RIGOR, 0% solo), `mca.pool.axehub.app:3340` (MCA, 0% solo), `neb.pool.axehub.app:3341` (NEB, 0% solo), `prox.pool.axehub.app:4342` (PROX, 1% PPLNS), `numen.pool.axehub.app:4343` (NUMN, 1% PPLNS) |
    | Wallet and worker template (required) | `%WAL%.%WORKER_NAME%` |
    | Hash algorithm | `whirlpool` for CAP (the default if left blank) — **required for BC3**: set `bc3hash` (the pre-fork `sha3-256t` is still accepted); `qpow` for Quantus; `poscan` for Numen; `rgrpow01` for RIGOR; `nebhash` for NEB; `blake2b-256z` for Proxima; `mercahash` (or `mca`) for Mercatura |
    | Pass | optional — `d=1` asks the pool for fixed difficulty 1 (whirlpool only; for bc3hash use `x`) |
@@ -264,17 +267,17 @@ BC3's proof of work is bc3hash (its pre-fork `sha3-256t` is still accepted). Swi
 algorithm and pool, and use a BitcoinIII (`bc1...`) address:
 
 ```
---algo bc3hash --pool pool.axehub.app:3338 --wallet bc1...
+--algo bc3hash --pool bc3.pool.axehub.app:3338 --wallet bc1...
 ```
 
-or set `algo = bc3hash`, `pool = pool.axehub.app:3338` and a `bc1...` wallet in
+or set `algo = bc3hash`, `pool = bc3.pool.axehub.app:3338` (0% fee, solo) — or `bc3.pool.axehub.app:4338` (1% fee, PPLNS) — and a `bc1...` wallet in
 `axehub-miner.conf`. Runs on NVIDIA (CUDA) and AMD/other discrete GPUs (OpenCL) — on
 Linux, AMD cards use the `linux-x64-amd` package; the 1% dev fee applies the same way.
 
 ### Mining Numen (poscan)
 
 poscan is a **GPU-only** algorithm — NVIDIA (CUDA) or discrete AMD (OpenCL on Windows, Linux and Hive OS); it has no CPU
-or Vulkan form. AxeHub runs a poscan pool — use your Numen address as the wallet:
+or Vulkan form. AxeHub runs a poscan pool (1% fee, PPLNS) — use your Numen address as the wallet:
 
 ```
 --algo poscan --pool stratum+tcp://numen.pool.axehub.app:4343 --wallet YOUR_NUMEN_ADDRESS
@@ -290,7 +293,7 @@ The 1% dev fee applies the same way.
 ### Mining RIGOR (rgrpow01)
 
 rgrpow01 is a **GPU-only** algorithm — NVIDIA (CUDA) or AMD (OpenCL or Vulkan). AxeHub runs
-an rgrpow01 pool — use your RIGOR address as the wallet:
+an rgrpow01 pool (0% fee, solo) — use your RIGOR address as the wallet:
 
 ```
 --algo rgrpow01 --pool stratum+tcp://rigor.pool.axehub.app:3339 --wallet YOUR_RIGOR_ADDRESS
@@ -309,7 +312,7 @@ the same way.
 
 nebhash is a **GPU-only** algorithm — NVIDIA (CUDA; GTX 16xx and newer, including RTX 50xx —
 GTX 10xx is not supported) or discrete AMD (OpenCL on Windows, Linux and Hive OS); it has no CPU or Vulkan form.
-AxeHub runs a nebhash pool — use your NEB address as the wallet:
+AxeHub runs a nebhash pool (0% fee, solo) — use your NEB address as the wallet:
 
 ```
 --algo nebhash --pool stratum+tcp://neb.pool.axehub.app:3341 --wallet YOUR_NEB_ADDRESS
@@ -336,7 +339,7 @@ that also drives a display or is shared with other programs, cap it with `--neb-
 ### Mining Proxima (blake2b-256z)
 
 blake2b-256z is a **GPU-only** algorithm — NVIDIA (CUDA) or discrete AMD (OpenCL on Windows, Linux and Hive OS);
-it has no CPU or Vulkan form. AxeHub runs a blake2b-256z pool:
+it has no CPU or Vulkan form. AxeHub runs a blake2b-256z pool (1% fee, PPLNS):
 
 ```
 --algo blake2b-256z --pool stratum+tcp://prox.pool.axehub.app:4342 --wallet YOUR_ACCOUNT_ID

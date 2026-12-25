@@ -39,16 +39,17 @@ coins. On [AxeHub Pool](https://pool.axehub.app):
   the CPU; poscan, nebhash, blake2b-256z and mercahash on NVIDIA (CUDA) and discrete AMD (OpenCL) only; rgrpow01 on
   NVIDIA (CUDA) and AMD (OpenCL or Vulkan).
 - **Live control while mining:** a redesigned 78-column keyboard panel (dual rates in the header,
-  `TOT` row, dual sparkline, separate CPU/`rx/0` row) and an updated built-in HTTP page with a
-  multi-rig **Fleet** tab (`--fleet`) — pause per device, change the pool, wallet, worker, or dual
-  split (`l`) on the fly, save to the config, restart. Press `h`, or use **Hide IDs** on the page,
-  to blank the pool, wallet and worker for a screenshot.
+  `TOT` row, dual sparkline, separate CPU/`rx/0` row) and a compact 10-column built-in Web UI (`:8456`) with
+  won-block history, pool-side effective rate display, and a multi-rig **Fleet** tab (`--fleet`) — pause per device,
+  change the pool, wallet, worker, or dual split (`l`), adjust live GPU tuning (`--oc-live`), save to the config,
+  or restart. Press `h`, or use **Hide IDs** on the page, to blank the pool, wallet and worker for a screenshot.
 - **Monitoring & alerts:** XMRig-compatible `/1/summary` and `/2/summary` and a Prometheus
   `/metrics` endpoint (including pool `RTT` via `axehub_pool_rtt_ms`, stale shares via `axehub_shares_stale_total`,
   clocks/VRAM telemetry, and dual-mining split), live electricity cost (`--kwh`), and native Discord / Telegram / JSON
   webhooks (`--webhook`).
 - **Stratum over TLS:** connect to TLS pools with `stratum+ssl://` or `stratum+tls://` (including through `--proxy socks5://`), with optional `--tls-no-verify`.
-- **Manual OC, thermal & fan control:** per-GPU `--cclock`, `--mclock`, `--coff` (`--cclock-offset`), `--moff` (`--mclock-offset`), `--pl` (`--power-limit`), `--mem-temp`, `--fan`, and `--target-temp` with automatic restore on exit, including board power, clock, VRAM/hotspot temperature telemetry, and fan control on AMD Radeon GPUs under Windows.
+- **Manual OC, live tuning, thermal & fan control:** per-GPU `--cclock`, `--mclock`, `--coff` (`--cclock-offset`), `--moff` (`--mclock-offset`), `--pl` (`--power-limit`), `--mem-temp`, `--fan`, and `--target-temp` with automatic restore on exit, live controls via the Web UI / Fleet panel / `--oc-live` (persistent `.oc` profiles, `--reset-oc`, `--core-delay`), Windows high-refresh display option (`--keep-display-rate`), and board power, clock, VRAM/hotspot temperature telemetry, and fan control on AMD Radeon GPUs under Windows.
+- **Desktop responsiveness, tariffs & scheduling:** per-GPU `--gpu-usage` duty-cycle limit, night electricity tariff (`--kwh-night`), time-based schedules (`--schedule`), config profile schedules (`--profile-schedule`), and local profitability profile switching (`--profit-switch`).
 - **Built-in tuner & offline benchmark:** `--tune hashrate|efficiency|balanced|profit` sets the core and
   memory clock on NVIDIA and the power cap on AMD on Linux, saves the point beside the
   config and re-applies it at start. `--tune performance` (NVIDIA) instead applies a safe
@@ -71,10 +72,10 @@ Grab the archive for your OS from the [latest release](../../releases/latest):
 
 | OS | Archive | Backends |
 |----|---------|----------|
-| Windows x64 | `axehub-miner-v2.6.1-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.6.1-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — AMD | `axehub-miner-v2.6.1-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
-| Hive OS     | `axehub-miner-2.6.1.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Windows x64 | `axehub-miner-v2.7.0-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.7.0-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — AMD | `axehub-miner-v2.7.0-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash |
+| Hive OS     | `axehub-miner-2.7.0.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
 
 To mine bc3hash, poscan, nebhash, blake2b-256z or mercahash on an AMD card on Linux, take the **AMD** package. Everyone
 else on Linux wants the smaller one. whirlpool and sha3-256t run on AMD there through Vulkan;
@@ -94,7 +95,7 @@ and wallet; the images work directly too:
 | `ghcr.io/dwespl/axehub-miner:amd` | AMD GPUs (OpenCL) — exposes `/dev/dri` + `/dev/kfd` |
 | `ghcr.io/dwespl/axehub-miner:cpu` | any x86-64 host, CPU only |
 
-Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.6.1-nvidia`); images are `linux/amd64`.
+Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.7.0-nvidia`); images are `linux/amd64`.
 
 ```sh
 # NVIDIA — set wallet and algorithm; the pool defaults to AxeHub's own
@@ -144,8 +145,8 @@ use a Linux x86-64 host or the native packages.
 
 **Linux**
 ```sh
-tar -xzf axehub-miner-v2.6.1-linux-x64.tar.gz
-cd axehub-miner-v2.6.1-linux-x64
+tar -xzf axehub-miner-v2.7.0-linux-x64.tar.gz
+cd axehub-miner-v2.7.0-linux-x64
 chmod +x axehub-miner libcap_cuda.so
 # run ./axehub-miner for the setup wizard, or edit axehub-miner.conf / examples/ (15 scripts)
 ./axehub-miner
@@ -153,8 +154,8 @@ chmod +x axehub-miner libcap_cuda.so
 
 **Linux, an AMD card (bc3hash shown; qpow, poscan, rgrpow01, nebhash and blake2b-256z start the same way)**
 ```sh
-tar -xzf axehub-miner-v2.6.1-linux-x64-amd.tar.gz
-cd axehub-miner-v2.6.1-linux-x64-amd
+tar -xzf axehub-miner-v2.7.0-linux-x64-amd.tar.gz
+cd axehub-miner-v2.7.0-linux-x64-amd
 # edit axehub-miner.conf -> wallet = bc1..., algo = bc3hash,
 # pool = bc3.pool.axehub.app:3338, password = x
 sudo ./run.sh
@@ -178,7 +179,7 @@ Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worke
    field also accepts a literal address instead of `%WAL%`.
 2. Create a Flight Sheet, pick **Custom** as the miner, and set the pool to
    **Configure in miner**.
-3. **Installation URL** — the URL of `axehub-miner-2.6.1.tar.gz` from the
+3. **Installation URL** — the URL of `axehub-miner-2.7.0.tar.gz` from the
    [latest release](../../releases/latest). **Miner name** — `axehub-miner`.
 4. Fill in the flight sheet:
 
@@ -251,8 +252,8 @@ from the OC tab stays in place.
 
 **mmpOS and SimpleMining OS (SMOS)**
 
-Both Linux release tarballs (`axehub-miner-v2.6.1-linux-x64.tar.gz` for NVIDIA/CPU and
-`axehub-miner-v2.6.1-linux-x64-amd.tar.gz` for AMD) include built-in Custom Miner
+Both Linux release tarballs (`axehub-miner-v2.7.0-linux-x64.tar.gz` for NVIDIA/CPU and
+`axehub-miner-v2.7.0-linux-x64-amd.tar.gz` for AMD) include built-in Custom Miner
 integrations — point the OS directly at the release tarball URL:
 
 - **mmpOS:** includes `mmp-manifest.json` and `mmp-stats.sh` (reads the local HTTP API
@@ -533,11 +534,24 @@ print `self-test PASS`.
 --coff SPEC               manual per-GPU core clock offset (MHz; alias `--cclock-offset`)
 --moff SPEC               manual per-GPU memory clock offset (MHz; alias `--mclock-offset`)
 --pl SPEC                 manual per-GPU power limit (W, restored on exit; alias `--power-limit`)
+--oc-live                 enable live GPU tuning controls via the Web UI / Fleet panel (saves `.oc` profile)
+--reset-oc                reset saved `.oc` profile and restore default GPU clocks/limits
+--core-delay SEC          startup delay in seconds (0..120) before applying locked clocks/offsets (config `core_delay`)
+--keep-display-rate       Windows: preserve high-refresh display behavior when low memory locks are applied (config `keep_display_rate`)
+--gpu-usage SPEC          per-GPU duty cycle limit 10..100% for desktop responsiveness (e.g. `0:70,1:100`; config `gpu_usage`)
 --gpu-watchdog PCT[,S]    per-GPU soft watchdog (0/off disables; config `gpu_watchdog`)
 --min-hashrate RATE[,S]   restart if total rate stays below RATE for S s (config `min_hashrate`)
 --dual-min-hashrate RATE[,S]
                           same minimum-hashrate watchdog for the dual coin (config `dual_min_hashrate`)
 --kwh PRICE               electricity rate per kWh for live cost display (and `--tune profit`)
+--kwh-night PRICE@HH:MM-HH:MM
+                          optional off-peak electricity tariff window (config `kwh_night`)
+--schedule HH:MM-HH:MM:ACT[,...]
+                          time-based action schedule (e.g. `09:00-17:00:usage=60,23:00-07:00:fan=55`; config `schedule`)
+--profile-schedule HH:MM=a.conf[,...]
+                          switch between config profiles on a schedule (config `profile_schedule`)
+--profit-switch FILE.json[,MIN]
+                          optional local profitability profile switcher (config `profit_switch`)
 --shutdown-temperature C  power the host off if a device reaches C (off by default)
 --watchdog-timeout S      restart if a device makes no progress for S seconds
                           (off by default)
@@ -552,9 +566,9 @@ print `self-test PASS`.
 --report [PATH]           write a diagnostic bundle with the wallet and password hidden
 --http PORT               status page + API, localhost only
                           (/1/summary, /2/summary, /metrics)
---http-bind lan           also serve on the LAN (e.g. the phone app); anyone on the
-                          network can then read the status, including the wallet
-                          and worker name
+--http-bind MODE|IP       bind address: `localhost` (default), `lan`, or a specific IPv4
+                          adapter address (config `http_bind`); on LAN/IPv4 anyone able to
+                          reach the port can read status, including wallet and worker name
 --http-token SEC          required before the API or the status page may change
                           anything (pool, wallet, worker, pause, temperature limit,
                           tune, save, restart); without it those are refused,

@@ -2,6 +2,22 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.7.0] - 2026-12-25
+
+Higher `nebhash` performance on NVIDIA CUDA GPUs (solo and dual mining), redesigned compact 10-column Web UI with won-block history and pool-side effective rate display, live GPU tuning controls with persistent `.oc` profiles, desktop responsiveness and scheduling options, adapter-specific `--http-bind`, and refined Windows OpenCL device discovery.
+
+### Added
+- **Live GPU tuning & persistent `.oc` profiles:** adjust core and memory clocks, V-F offsets, power limit, fan speed, and target temperature live from the Web UI, the Fleet panel, and `--oc-live` (with `--reset-oc` and `--core-delay` for startup delay), saved to persistent `.oc` profiles.
+- **High-refresh display option (`--keep-display-rate`):** Windows option for high-refresh displays when low memory-clock locks are applied.
+- **Desktop responsiveness, night tariff & schedules:** per-GPU `--gpu-usage` limit for interactive desktop responsiveness, off-peak electricity tariff (`--kwh-night`), time-based action schedules (`--schedule`), config profile schedules (`--profile-schedule`), and local profitability profile switching (`--profit-switch`).
+- **Adapter-specific `--http-bind`:** accepts `localhost` (default), `lan`, or a specific IPv4 adapter address.
+
+### Changed
+- **nebhash (solo and dual mining):** higher performance on NVIDIA (CUDA) GPUs, alongside improved difficulty reporting, model-class display, and block-hit counting.
+- **Redesigned Web UI (`:8456`):** compact 10-column layout with won-block history and pool-side effective rate display.
+- **Windows OpenCL & dual-mining continuity:** refined OpenCL device discovery on Windows and smooth dual-mining operation when a secondary pool is unavailable at startup.
+- Updated Hive OS, desktop, Docker documentation, and the configuration template. Existing configs and Hive OS / mmpOS / SMOS flight sheets keep working; 2.7.0 is a drop-in update from 2.6.1.
+
 ## [2.6.1] - 2026-12-21
 
 Higher `nebhash` performance on NVIDIA CUDA GPUs (solo and dual mining), Windows AMD Radeon power/clock/VRAM telemetry and fan control, 2D dual-mode `--tune` (`clock x split`), and refined `--fleet` and `--tune performance` behavior.

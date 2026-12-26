@@ -2,6 +2,17 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.7.1] - 2026-12-26
+
+Higher AMD Radeon (OpenCL) performance and improved efficiency across GCN and RDNA GPU generations, plus a unit-scaling fix for `nebhash` in offline benchmark output.
+
+### Changed
+- **AMD Radeon (OpenCL) across GCN and RDNA GPUs:** higher performance and lower power draw on `whirlpool` and `mercahash`, with additional throughput and multi-CU / larger-VRAM scaling improvements on `rgrpow01`, `blake2b-256z`, `poscan`, `nebhash`, and `bc3hash`.
+
+### Fixed
+- **Offline benchmark display (`--benchmark` / `--benchmark-all`):** corrected `nebhash` unit scaling in benchmark output.
+- Existing configs and Hive OS / mmpOS / SMOS flight sheets keep working; 2.7.1 is a drop-in update from 2.7.0.
+
 ## [2.7.0] - 2026-12-25
 
 Higher `nebhash` performance on NVIDIA CUDA GPUs (solo and dual mining), redesigned compact 10-column Web UI with won-block history and pool-side effective rate display, live GPU tuning controls with persistent `.oc` profiles, desktop responsiveness and scheduling options, adapter-specific `--http-bind`, and refined Windows OpenCL device discovery.

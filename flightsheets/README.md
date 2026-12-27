@@ -30,7 +30,7 @@ For full coin-by-coin setup guides, see [axehub.app/how-to-mine/](https://axehub
 | [`axehub-numn-pplns.json`](axehub-numn-pplns.json) | NUMN (PPLNS) | `poscan` | `numen.pool.axehub.app:4343` | `x` |
 | [`axehub-bc3-pplns.json`](axehub-bc3-pplns.json) | BC3 (PPLNS) | `bc3hash` | `bc3.pool.axehub.app:4338` | `x` |
 | [`axehub-bc3-solo.json`](axehub-bc3-solo.json) | BC3 (Solo) | `bc3hash` | `bc3.pool.axehub.app:3338` | `x` |
-| [`axehub-cap-solo.json`](axehub-cap-solo.json) | CAP (Solo) | `whirlpool` | `cap.pool.axehub.app:3336` | `d=1` |
+| [`axehub-cap-solo.json`](axehub-cap-solo.json) | CAP (Solo) | `whirlpool` | `cap.pool.axehub.app:3336` | `x` |
 | [`axehub-rigor-solo.json`](axehub-rigor-solo.json) | ORU (Solo) | `rgrpow01` | `rigor.pool.axehub.app:3339` | `x` |
 | [`axehub-mca-solo.json`](axehub-mca-solo.json) | MCA (Solo) | `mercahash` | `mca.pool.axehub.app:3340` | `x` |
 | [`axehub-qtc-qpow.json`](axehub-qtc-qpow.json) | QTC | `qpow` | `YOUR_QPOW_POOL_HOST:PORT` | `x` |

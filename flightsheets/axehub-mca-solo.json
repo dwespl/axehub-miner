@@ -1,0 +1,21 @@
+{
+  "name": "AxeHub Mercatura (MCA) Solo",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "MCA",
+      "pool_ssl": false,
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "axehub-miner",
+      "miner_config": {
+        "url": "mca.pool.axehub.app:3340",
+        "algo": "mercahash",
+        "pass": "x",
+        "miner": "axehub-miner",
+        "template": "%WAL%.%WORKER_NAME%",
+        "install_url": "https://github.com/dwespl/axehub-miner/releases/download/v2.8.0/axehub-miner-2.8.0.tar.gz"
+      }
+    }
+  ]
+}

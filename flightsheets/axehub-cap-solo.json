@@ -1,0 +1,21 @@
+{
+  "name": "AxeHub CapStash (CAP) Solo",
+  "isFavorite": false,
+  "items": [
+    {
+      "coin": "CAP",
+      "pool_ssl": false,
+      "dpool_ssl": false,
+      "miner": "custom",
+      "miner_alt": "axehub-miner",
+      "miner_config": {
+        "url": "cap.pool.axehub.app:3336",
+        "algo": "whirlpool",
+        "pass": "d=1",
+        "miner": "axehub-miner",
+        "template": "%WAL%.%WORKER_NAME%",
+        "install_url": "https://github.com/dwespl/axehub-miner/releases/download/v2.8.0/axehub-miner-2.8.0.tar.gz"
+      }
+    }
+  ]
+}

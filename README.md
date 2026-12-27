@@ -173,6 +173,12 @@ Its keys: `p` pause/resume (`0`-`9` one device), `w` wallet, `o` pool, `k` worke
 
 **Hive OS**
 
+**1-click Flight Sheet JSON import (fastest):** browse all 23 ready-made templates (11 single-coin + 12 dual-mining) in [`flightsheets/`](flightsheets/) or at [axehub.app/flightsheets/](https://axehub.app/flightsheets/), copy or download the `.json`, open **Flight Sheets → Add New Flight Sheet → Import from Clipboard**, pick your wallet (for PROX use your 64-hex PROX address; for dual pairs replace `REPLACE_WITH_YOUR_<TICKER2>_ADDRESS`), and apply to your rig. Step-by-step coin guides: [axehub.app/how-to-mine/](https://axehub.app/how-to-mine/).
+
+![Hive OS Flight Sheet JSON import](flightsheets/hiveos-import.gif)
+
+Or configure a Flight Sheet manually:
+
 1. **Wallets → Coins → Add Coin** — add a custom coin (e.g. `CapStash` or
    `BitcoinIII`); the algorithm you pick there is only a Hive label, the miner
    takes its algorithm from the **Hash algorithm** field below. Then **Add

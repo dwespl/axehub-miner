@@ -2,6 +2,20 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.8.0] - 2026-12-27
+
+New algorithm: **QUBIQOIN (QBQ)** — `kryptohash` on NVIDIA CUDA and discrete AMD Radeon OpenCL, four new GPU dual-mining pairs (twelve total), AxeHub QBQ pool defaults, and updated Hive OS / mmpOS / SMOS / Docker integrations.
+
+### Added
+- **QUBIQOIN (QBQ) — `kryptohash`** (`--algo kryptohash`, aliases `qbq`, `qubiqoin`): GPU-only algorithm on NVIDIA (CUDA) and discrete AMD Radeon (OpenCL on Windows, Linux, and Hive OS). Supports `--selftest`, `--tune`, and the disclosed 1% dev fee.
+- **Four new GPU dual-mining pairs (12 total):** adds `kryptohash + blake2b-256z`, `kryptohash + rgrpow01`, `kryptohash + whirlpool`, and `kryptohash + poscan` with automatic `--dual-split` and 2D `--tune` (`clock x split`).
+- **AxeHub Pool QBQ defaults & starter scripts:** built-in defaults for `stratum+tcp://qbq.pool.axehub.app:4344` (1% fee, PPLNS) and `stratum+tcp://qbq.pool.axehub.app:3344` (0% fee, solo), plus 5 new launcher scripts in `examples/` (`start_qbq`, `start_dual_qbq_prox`, `start_dual_qbq_rigor`, `start_dual_qbq_cap`, `start_dual_qbq_numen` — 20 total).
+- **Hive OS, mmpOS, SMOS & Docker integration:** adds `kryptohash` (and aliases `qbq`, `qubiqoin`) across Hive OS flight sheets, mmpOS/SMOS scripts, and Docker (`ALGO=kryptohash` defaults to `qbq.pool.axehub.app:4344`).
+- **Unified block detection, persistent Won Blocks history & telemetry:** unified local block detection across solo and dual-mining pairs (`kryptohash`, `blake2b-256z`, `poscan`, `rgrpow01`, `whirlpool`, `bc3hash`), persistent **Won Blocks** Web UI history for pool-confirmed blocks, and unified Bitcoin-scale difficulty, best-share, and pool-effective-hashrate telemetry across protocols.
+
+### Changed
+- Existing configs and Hive OS / mmpOS / SMOS flight sheets keep working; 2.8.0 is a drop-in update from 2.7.1.
+
 ## [2.7.1] - 2026-12-26
 
 Higher AMD Radeon (OpenCL) performance and improved efficiency across GCN and RDNA GPU generations, plus a unit-scaling fix for `nebhash` in offline benchmark output.

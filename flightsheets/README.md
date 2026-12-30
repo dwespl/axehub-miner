@@ -1,6 +1,6 @@
 # Hive OS Flight Sheet Templates
 
-Ready-made 1-click Hive OS Flight Sheet JSON templates for **AxeHub Miner v2.9.0** (14 single-coin sheets + 17 dual-mining sheets).
+Ready-made 1-click Hive OS Flight Sheet JSON templates for **AxeHub Miner v2.9.0** (14 single-coin sheets + 19 dual-mining sheets).
 
 Every template points Hive OS at the official Custom Miner package:
 `https://github.com/dwespl/axehub-miner/releases/download/v2.9.0/axehub-miner-2.9.0.tar.gz`
@@ -39,7 +39,7 @@ For full coin-by-coin setup guides, see [axehub.app/how-to-mine/](https://axehub
 | [`axehub-mca-solo.json`](axehub-mca-solo.json) | MCA (Solo) | `mercahash` | `mca.pool.axehub.app:3340` | `x` |
 | [`axehub-qtc-qpow.json`](axehub-qtc-qpow.json) | QTC | `qpow` | `YOUR_QPOW_POOL_HOST:PORT` | `x` |
 
-## Dual-Mining Flight Sheets (17)
+## Dual-Mining Flight Sheets (19)
 
 Each dual template sets `dual_split = auto` and `pass = x`. Replace `REPLACE_WITH_YOUR_<TICKER2>_ADDRESS` in `user_config` with your second coin's address before applying to a rig.
 
@@ -62,6 +62,8 @@ Each dual template sets `dual_split = auto` and `pass = x`. Replace `REPLACE_WIT
 | [`axehub-dual-trai-cap.json`](axehub-dual-trai-cap.json) | TRAI + CAP | `tenq` — `YOUR_TENQ_POOL_HOST:PORT` | `whirlpool` — `cap.pool.axehub.app:3336` | `x` |
 | [`axehub-dual-trai-numn.json`](axehub-dual-trai-numn.json) | TRAI + NUMN | `tenq` — `YOUR_TENQ_POOL_HOST:PORT` | `poscan` — `numen.pool.axehub.app:4343` | `x` |
 | [`axehub-dual-trai-mca.json`](axehub-dual-trai-mca.json) | TRAI + MCA | `tenq` — `YOUR_TENQ_POOL_HOST:PORT` | `mercahash` — `mca.pool.axehub.app:3340` | `x` |
+| [`axehub-dual-qbq-mca.json`](axehub-dual-qbq-mca.json) | QBQ + MCA | `kryptohash` — `qbq.pool.axehub.app:4344` | `mercahash` — `mca.pool.axehub.app:3340` | `x` |
+| [`axehub-dual-neb-cap.json`](axehub-dual-neb-cap.json) | NEB + CAP | `nebhash` — `neb.pool.axehub.app:3341` | `whirlpool` — `cap.pool.axehub.app:3336` | `x` |
 
 ## Links
 

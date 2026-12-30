@@ -2,6 +2,23 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.9.0] - 2026-12-30
+
+Two new algorithms: **Tenrai (TRAI)** — `tenq` on NVIDIA CUDA and discrete AMD Radeon OpenCL, and **Kvanta5 (KV5)** — `randomx-kv5` CPU-only RandomX v2 (0% dev fee), nineteen GPU dual-mining pairs, zero-GPU-driver CPU execution on Windows and Linux, a new RaveOS Custom Miner package, algorithm auto-switching, and Fleet bulk actions.
+
+### Added
+- **Tenrai (TRAI) — `tenq`** (`--algo tenq`, aliases `tenrai`, `trai`): GPU-only algorithm on NVIDIA (CUDA) and discrete AMD Radeon (OpenCL on Windows, Linux, Hive OS, and RaveOS). Supports `--selftest`, `--tune`, and the disclosed 1% dev fee.
+- **Kvanta5 (KV5) — `randomx-kv5`** (`--algo randomx-kv5`, aliases `kv5`, `kvanta5`, `rx/kv5`): CPU-only RandomX v2 algorithm at **0% dev fee** (AxeHub Pool: `kv5.pool.axehub.app:3337` 0% solo, `kv5.pool.axehub.app:4337` 1% PPLNS, TLS `:13337`). Can also run alongside solo or dual GPU mining (Triple-Mining).
+- **Nineteen GPU dual-mining pairs (up from twelve):** adds `tenq + blake2b-256z`, `tenq + rgrpow01`, `tenq + whirlpool`, `tenq + poscan`, `tenq + mercahash`, `nebhash + whirlpool`, and `kryptohash + mercahash` with automatic `--dual-split` and 2D `--tune` (`clock x split`).
+- **RaveOS Custom Miner package (`axehub-miner-v2.9.0-raveos-x64.zip`):** adds a fifth release archive ready for direct RaveOS import, with solo, dual-mining, stats reporting, and bundled AMD OpenCL runtime support.
+- **Algorithm auto-switching, desktop idle mining & CSV telemetry:** adds opt-in API-driven profile switching (`--auto-switch`, `--autoswitch-init`, `examples/autoswitch_example.json`), desktop idle pause/resume (`--idle-mine`), lowest-latency startup pool selection (`--pool-fastest`), and periodic CSV telemetry logging (`--stats-csv`).
+- **Starter scripts & platform wiring:** adds 8 new launcher scripts in `examples/` (`start_trai`, `start_dual_trai_*`, `start_dual_neb_cap`, `start_dual_qbq_mca` — 28 launcher scripts plus `autoswitch_example.json`) and wires `tenq` and `randomx-kv5` across Hive OS, RaveOS, mmpOS, SMOS, and Docker (`ALGO=randomx-kv5` defaults to `kv5.pool.axehub.app:3337`).
+
+### Changed
+- **Zero-GPU-driver CPU execution (Windows and Linux):** GPU runtime libraries are loaded on demand, so CPU-only workloads (`randomx-kv5`, `bc3hash`, `whirlpool`, `sha3-256t`, `qpow`) run on machines without GPU drivers installed.
+- **Fleet dashboard bulk actions & local API access controls:** adds checkbox/filter bulk actions, parallel forwarding, worker templates (`{i}` / `{ip}`), and refined token-gated LAN peer management, input validation, and access checks across the local HTTP API.
+- Existing configs and Hive OS / mmpOS / SMOS flight sheets keep working; 2.9.0 is a drop-in update from 2.8.0.
+
 ## [2.8.0] - 2026-12-27
 
 New algorithm: **QUBIQOIN (QBQ)** — `kryptohash` on NVIDIA CUDA and discrete AMD Radeon OpenCL, four new GPU dual-mining pairs (twelve total), AxeHub QBQ pool defaults, and updated Hive OS / mmpOS / SMOS / Docker integrations.

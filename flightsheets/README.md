@@ -1,9 +1,9 @@
 # Hive OS Flight Sheet Templates
 
-Ready-made 1-click Hive OS Flight Sheet JSON templates for **AxeHub Miner v2.8.0** (11 single-coin sheets + 12 dual-mining sheets).
+Ready-made 1-click Hive OS Flight Sheet JSON templates for **AxeHub Miner v2.9.0** (14 single-coin sheets + 17 dual-mining sheets).
 
 Every template points Hive OS at the official Custom Miner package:
-`https://github.com/dwespl/axehub-miner/releases/download/v2.8.0/axehub-miner-2.8.0.tar.gz`
+`https://github.com/dwespl/axehub-miner/releases/download/v2.9.0/axehub-miner-2.9.0.tar.gz`
 
 ![Hive OS Flight Sheet JSON import](hiveos-import.gif)
 
@@ -14,15 +14,19 @@ Every template points Hive OS at the official Custom Miner package:
 3. Paste the JSON and select a matching **Wallet** (or replace `%WAL%` with your wallet address).
    - For **Proxima (PROX)**, use your 64-hex PROX address.
    - For **Quantus (QTC)**, replace `YOUR_QPOW_POOL_HOST:PORT` with your `qpow` pool endpoint.
+   - For **Tenrai (TRAI)**, replace `YOUR_TENRAI_POOL:PORT` with your `tenq` TLS pool endpoint.
    - For **dual-mining** sheets, edit the miner config and replace `REPLACE_WITH_YOUR_<TICKER2>_ADDRESS` with your second coin's wallet address.
 4. Click **Create Flight Sheet** and apply it to your rig.
 
 For full coin-by-coin setup guides, see [axehub.app/how-to-mine/](https://axehub.app/how-to-mine/).
 
-## Single-Coin Flight Sheets (11)
+## Single-Coin Flight Sheets (14)
 
 | File | Coin | Algorithm | Pool (`host:port`) | Pass |
 |---|---|---|---|---|
+| [`axehub-kv5-solo.json`](axehub-kv5-solo.json) | KV5 (Solo) | `randomx-kv5` | `kv5.pool.axehub.app:3337` | `x` |
+| [`axehub-kv5-pplns.json`](axehub-kv5-pplns.json) | KV5 (PPLNS) | `randomx-kv5` | `kv5.pool.axehub.app:4337` | `x` |
+| [`axehub-trai-solo.json`](axehub-trai-solo.json) | TRAI (Solo) | `tenq` | `stratum+tls://YOUR_TENRAI_POOL:PORT` | `x` |
 | [`axehub-qbq-pplns.json`](axehub-qbq-pplns.json) | QBQ (PPLNS) | `kryptohash` | `qbq.pool.axehub.app:4344` | `x` |
 | [`axehub-qbq-solo.json`](axehub-qbq-solo.json) | QBQ (Solo) | `kryptohash` | `qbq.pool.axehub.app:3344` | `x` |
 | [`axehub-prox-pplns.json`](axehub-prox-pplns.json) | PROX (PPLNS) | `blake2b-256z` | `prox.pool.axehub.app:4342` | `x` |
@@ -35,7 +39,7 @@ For full coin-by-coin setup guides, see [axehub.app/how-to-mine/](https://axehub
 | [`axehub-mca-solo.json`](axehub-mca-solo.json) | MCA (Solo) | `mercahash` | `mca.pool.axehub.app:3340` | `x` |
 | [`axehub-qtc-qpow.json`](axehub-qtc-qpow.json) | QTC | `qpow` | `YOUR_QPOW_POOL_HOST:PORT` | `x` |
 
-## Dual-Mining Flight Sheets (12)
+## Dual-Mining Flight Sheets (17)
 
 Each dual template sets `dual_split = auto` and `pass = x`. Replace `REPLACE_WITH_YOUR_<TICKER2>_ADDRESS` in `user_config` with your second coin's address before applying to a rig.
 
@@ -53,6 +57,11 @@ Each dual template sets `dual_split = auto` and `pass = x`. Replace `REPLACE_WIT
 | [`axehub-dual-numn-mca.json`](axehub-dual-numn-mca.json) | NUMN + MCA | `poscan` — `numen.pool.axehub.app:4343` | `mercahash` — `mca.pool.axehub.app:3340` | `x` |
 | [`axehub-dual-prox-mca.json`](axehub-dual-prox-mca.json) | PROX + MCA | `blake2b-256z` — `prox.pool.axehub.app:4342` | `mercahash` — `mca.pool.axehub.app:3340` | `x` |
 | [`axehub-dual-rigor-mca.json`](axehub-dual-rigor-mca.json) | ORU + MCA | `rgrpow01` — `rigor.pool.axehub.app:3339` | `mercahash` — `mca.pool.axehub.app:3340` | `x` |
+| [`axehub-dual-trai-prox.json`](axehub-dual-trai-prox.json) | TRAI + PROX | `tenq` — `YOUR_TENQ_POOL_HOST:PORT` | `blake2b-256z` — `prox.pool.axehub.app:4342` | `x` |
+| [`axehub-dual-trai-rigor.json`](axehub-dual-trai-rigor.json) | TRAI + ORU | `tenq` — `YOUR_TENQ_POOL_HOST:PORT` | `rgrpow01` — `rigor.pool.axehub.app:3339` | `x` |
+| [`axehub-dual-trai-cap.json`](axehub-dual-trai-cap.json) | TRAI + CAP | `tenq` — `YOUR_TENQ_POOL_HOST:PORT` | `whirlpool` — `cap.pool.axehub.app:3336` | `x` |
+| [`axehub-dual-trai-numn.json`](axehub-dual-trai-numn.json) | TRAI + NUMN | `tenq` — `YOUR_TENQ_POOL_HOST:PORT` | `poscan` — `numen.pool.axehub.app:4343` | `x` |
+| [`axehub-dual-trai-mca.json`](axehub-dual-trai-mca.json) | TRAI + MCA | `tenq` — `YOUR_TENQ_POOL_HOST:PORT` | `mercahash` — `mca.pool.axehub.app:3340` | `x` |
 
 ## Links
 

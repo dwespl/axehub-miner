@@ -14,7 +14,7 @@
         "pass": "x",
         "miner": "axehub-miner",
         "template": "%WAL%.%WORKER_NAME%",
-        "install_url": "https://github.com/dwespl/axehub-miner/releases/download/v2.9.1/axehub-miner-2.9.1.tar.gz",
+        "install_url": "https://github.com/dwespl/axehub-miner/releases/download/v2.9.2/axehub-miner-2.9.2.tar.gz",
         "user_config": "dual_algo = blake2b-256z\ndual_pool = prox.pool.axehub.app:4342\ndual_wallet = REPLACE_WITH_YOUR_PROX_ADDRESS\ndual_pass = x\ndual_split = auto"
       }
     }

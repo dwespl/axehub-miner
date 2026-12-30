@@ -2,6 +2,18 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.9.2] - 2026-12-30
+
+Higher CPU RandomX performance (`randomx-kv5` and Triple-Mining) on Windows and Linux, optional Linux `1 GiB` huge pages, and automatic, reversible Linux CPU MSR support.
+
+### Changed
+- **Higher CPU RandomX throughput (Windows and Linux):** applies to both standalone `randomx-kv5` and CPU RandomX alongside GPU mining.
+- **Linux `1 GiB` huge pages support:** uses `1 GiB` huge pages automatically when configured on the system, with fallback to standard `2 MiB` huge pages.
+- **Linux CPU MSR support (Intel & AMD):** applies architecture-specific settings automatically when running with appropriate privileges (`/dev/cpu/*/msr`), saves original values, and restores them on exit. Set `AX_RX_MSR=0` to disable.
+- **Improved Triple-Mining defaults:** caps automatic CPU thread selection to physical cores so GPU mining stays responsive.
+- **Self-test & benchmark updates:** extends `--selftest` for `randomx-kv5` and reports `+MSR` in `--benchmark` output when active on Linux.
+- Drop-in update from 2.9.1; existing configs and Hive OS / RaveOS / mmpOS / SMOS flight sheets keep working.
+
 ## [2.9.1] - 2026-12-30
 
 Maintenance update for AxeHub Miner: persistent `randomx-kv5` and CPU RandomX connections across share submits on TCP and TLS, automatic algorithm-aware default password handling, cleaner standalone `randomx-kv5` terminal display, and physical-core CPU thread sizing.

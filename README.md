@@ -76,11 +76,11 @@ Grab the archive for your OS from the [latest release](../../releases/latest):
 
 | OS | Archive | Backends |
 |----|---------|----------|
-| Windows x64 | `axehub-miner-v2.9.1-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU (zero-GPU-driver CPU mode) |
-| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.9.1-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
-| Linux x64 — AMD | `axehub-miner-v2.9.1-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z, mercahash, kryptohash and tenq |
-| Hive OS     | `axehub-miner-2.9.1.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
-| RaveOS      | `axehub-miner-v2.9.1-raveos-x64.zip` | CUDA · OpenCL · Vulkan · CPU (solo & 19 dual-mining pairs) |
+| Windows x64 | `axehub-miner-v2.9.2-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU (zero-GPU-driver CPU mode) |
+| Linux x64 — NVIDIA and CPU | `axehub-miner-v2.9.2-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| Linux x64 — AMD | `axehub-miner-v2.9.2-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z, mercahash, kryptohash and tenq |
+| Hive OS     | `axehub-miner-2.9.2.tar.gz` | CUDA · OpenCL · Vulkan · CPU |
+| RaveOS      | `axehub-miner-v2.9.2-raveos-x64.zip` | CUDA · OpenCL · Vulkan · CPU (solo & 19 dual-mining pairs) |
 
 To mine bc3hash, poscan, nebhash, blake2b-256z, mercahash, kryptohash or tenq on an AMD card on Linux, take the **AMD** package. Everyone
 else on Linux wants the smaller one. whirlpool and sha3-256t run on AMD there through Vulkan;
@@ -100,7 +100,7 @@ and wallet; the images work directly too:
 | `ghcr.io/dwespl/axehub-miner:amd` | AMD GPUs (OpenCL) — exposes `/dev/dri` + `/dev/kfd` |
 | `ghcr.io/dwespl/axehub-miner:cpu` | any x86-64 host, CPU only |
 
-Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.9.1-nvidia`); images are `linux/amd64`.
+Each also has an immutable `:VERSION-<variant>` tag (e.g. `:2.9.2-nvidia`); images are `linux/amd64`.
 
 ```sh
 # NVIDIA — set wallet and algorithm; the pool defaults to AxeHub's own
@@ -150,8 +150,8 @@ use a Linux x86-64 host or the native packages.
 
 **Linux**
 ```sh
-tar -xzf axehub-miner-v2.9.1-linux-x64.tar.gz
-cd axehub-miner-v2.9.1-linux-x64
+tar -xzf axehub-miner-v2.9.2-linux-x64.tar.gz
+cd axehub-miner-v2.9.2-linux-x64
 chmod +x axehub-miner libcap_cuda.so
 # run ./axehub-miner for the setup wizard, or edit axehub-miner.conf / examples/ (28 scripts + autoswitch_example.json)
 ./axehub-miner
@@ -159,8 +159,8 @@ chmod +x axehub-miner libcap_cuda.so
 
 **Linux, an AMD card (bc3hash shown; qpow, poscan, rgrpow01, nebhash, blake2b-256z, mercahash, kryptohash and tenq start the same way)**
 ```sh
-tar -xzf axehub-miner-v2.9.1-linux-x64-amd.tar.gz
-cd axehub-miner-v2.9.1-linux-x64-amd
+tar -xzf axehub-miner-v2.9.2-linux-x64-amd.tar.gz
+cd axehub-miner-v2.9.2-linux-x64-amd
 # edit axehub-miner.conf -> wallet = bc1..., algo = bc3hash,
 # pool = bc3.pool.axehub.app:3338, password = x
 sudo ./run.sh
@@ -190,7 +190,7 @@ Or configure a Flight Sheet manually:
    field also accepts a literal address instead of `%WAL%`.
 2. Create a Flight Sheet, pick **Custom** as the miner, and set the pool to
    **Configure in miner**.
-3. **Installation URL** — the URL of `axehub-miner-2.9.1.tar.gz` from the
+3. **Installation URL** — the URL of `axehub-miner-2.9.2.tar.gz` from the
    [latest release](../../releases/latest). **Miner name** — `axehub-miner`.
 4. Fill in the flight sheet:
 
@@ -263,9 +263,9 @@ from the OC tab stays in place.
 
 **RaveOS, mmpOS and SimpleMining OS (SMOS)**
 
-- **RaveOS:** dedicated package `axehub-miner-v2.9.1-raveos-x64.zip` — add via **Custom Mining -> MINERS -> Add** using the release URL. Supports solo and all 19 dual-mining pairs with PCI Bus ID stats reporting and the bundled AMD OpenCL runtime.
-- Both Linux release tarballs (`axehub-miner-v2.9.1-linux-x64.tar.gz` for NVIDIA/CPU and
-  `axehub-miner-v2.9.1-linux-x64-amd.tar.gz` for AMD) include built-in Custom Miner
+- **RaveOS:** dedicated package `axehub-miner-v2.9.2-raveos-x64.zip` — add via **Custom Mining -> MINERS -> Add** using the release URL. Supports solo and all 19 dual-mining pairs with PCI Bus ID stats reporting and the bundled AMD OpenCL runtime.
+- Both Linux release tarballs (`axehub-miner-v2.9.2-linux-x64.tar.gz` for NVIDIA/CPU and
+  `axehub-miner-v2.9.2-linux-x64-amd.tar.gz` for AMD) include built-in Custom Miner
   integrations — point the OS directly at the release tarball URL:
 
 - **mmpOS:** includes `mmp-manifest.json` and `mmp-stats.sh` (reads the local HTTP API

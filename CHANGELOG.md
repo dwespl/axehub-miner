@@ -2,6 +2,17 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.9.1] - 2026-12-30
+
+Maintenance update for AxeHub Miner: persistent `randomx-kv5` and CPU RandomX connections across share submits on TCP and TLS, automatic algorithm-aware default password handling, cleaner standalone `randomx-kv5` terminal display, and physical-core CPU thread sizing.
+
+### Changed
+- **Persistent `randomx-kv5` and CPU RandomX sessions:** keeps active pool connections open across share submits on both TCP and TLS (Windows and Linux).
+- **Algorithm-aware default password handling:** skips the `whirlpool`-specific `d=1` entry from the sample configuration for other algorithms unless explicitly passed via `--pass`.
+- **Standalone `randomx-kv5` terminal panel:** hides the unused GPU pool row and displays live `ONLINE`/`INIT`/`OFFLINE` status, session rate, share counters, and last-share time.
+- **Automatic `randomx-kv5` CPU thread sizing:** selects physical CPU cores (bounded by L3 cache) by default; explicit `--cpu-threads N` overrides.
+- Drop-in update from 2.9.0; existing configs and Hive OS / RaveOS / mmpOS / SMOS flight sheets keep working.
+
 ## [2.9.0] - 2026-12-30
 
 Two new algorithms: **Tenrai (TRAI)** — `tenq` on NVIDIA CUDA and discrete AMD Radeon OpenCL, and **Kvanta5 (KV5)** — `randomx-kv5` CPU-only RandomX v2 (0% dev fee), nineteen GPU dual-mining pairs, zero-GPU-driver CPU execution on Windows and Linux, a new RaveOS Custom Miner package, algorithm auto-switching, and Fleet bulk actions.

@@ -1,9 +1,9 @@
 # Hive OS Flight Sheet Templates
 
-Ready-made 1-click Hive OS Flight Sheet JSON templates for **AxeHub Miner v2.9.2** (14 single-coin sheets + 19 dual-mining sheets).
+Ready-made 1-click Hive OS Flight Sheet JSON templates for **AxeHub Miner v2.9.3** (14 single-coin sheets + 19 dual-mining sheets).
 
 Every template points Hive OS at the official Custom Miner package:
-`https://github.com/dwespl/axehub-miner/releases/download/v2.9.2/axehub-miner-2.9.2.tar.gz`
+`https://github.com/dwespl/axehub-miner/releases/download/v2.9.3/axehub-miner-2.9.3.tar.gz`
 
 ![Hive OS Flight Sheet JSON import](hiveos-import.gif)
 

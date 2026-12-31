@@ -2,6 +2,17 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.9.3] - 2026-12-31
+
+Higher CPU RandomX (`randomx-kv5`) performance and consistency across Windows, Linux, and Hive OS, automatic thread tuning, and improved huge-pages handling.
+
+### Changed
+- **Automatic RandomX thread selection (`--cpu-threads auto`):** automatically selects a fast thread count for standalone `randomx-kv5` on your CPU and system configuration. Explicit `--cpu-threads N` overrides.
+- **Improved large/huge-pages handling (Windows and Linux):** better huge-pages utilization on Linux (including `1 GiB` huge pages) and Hive OS (`AX_RX_HUGEPAGES=0` to disable automatic Hive OS huge-pages setup).
+- **Improved multi-core CPU scaling (Windows and Linux):** fixes core detection and thread placement on multi-core CPUs.
+- **Clearer startup diagnostics:** more accurate large-pages reporting and helpful hints when huge pages or Linux MSR access are unavailable.
+- Drop-in update from 2.9.2; existing configs and Hive OS / RaveOS / mmpOS / SMOS flight sheets keep working.
+
 ## [2.9.2] - 2026-12-30
 
 Higher CPU RandomX performance (`randomx-kv5` and Triple-Mining) on Windows and Linux, optional Linux `1 GiB` huge pages, and automatic, reversible Linux CPU MSR support.

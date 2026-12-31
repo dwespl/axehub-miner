@@ -2,6 +2,15 @@
 
 All notable changes to AxeHub Miner are documented here.
 
+## [2.9.4] - 2026-12-31
+
+Refines automatic CPU thread selection for standalone `randomx-kv5` mining and improves startup logging clarity.
+
+### Changed
+- **Automatic `randomx-kv5` thread selection (`--cpu-threads auto`):** applies automatic per-system thread tuning consistently during live mining as well as `--benchmark`. Explicit `--cpu-threads N` continues to override.
+- **Clearer startup logging:** displays `auto` thread selection clearly before the final thread count is chosen.
+- Drop-in update from 2.9.3; existing configs and Hive OS / RaveOS / mmpOS / SMOS flight sheets keep working.
+
 ## [2.9.3] - 2026-12-31
 
 Higher CPU RandomX (`randomx-kv5`) performance and consistency across Windows, Linux, and Hive OS, automatic thread tuning, and improved huge-pages handling.
